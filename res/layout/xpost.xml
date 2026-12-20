@@ -1,0 +1,32 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+ android:id="@+id/xitem" android:layout_width="match_parent" android:layout_height="wrap_content"
+ android:paddingBottom="6dp" android:paddingEnd="5dp">
+ <LinearLayout android:id="@+id/xcard" android:layout_width="match_parent" android:layout_height="wrap_content"
+  android:orientation="vertical" android:paddingStart="13dp" android:paddingEnd="10dp" android:paddingVertical="9dp"
+  android:background="@drawable/xcard">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+   <ImageView android:id="@+id/xavatar" android:layout_width="23dp" android:layout_height="23dp"
+    android:layout_marginEnd="7dp" android:scaleType="centerCrop" android:background="@drawable/xavatar"
+    android:clipToOutline="true" android:importantForAccessibility="no"/>
+   <TextView android:id="@+id/xauthor" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+    android:maxLines="1" android:ellipsize="end" android:textColor="#A2E8CF" android:textSize="12dp" android:fontFamily="sans-serif-medium"/>
+   <TextView android:id="@+id/xdate" android:layout_width="wrap_content" android:layout_height="wrap_content"
+    android:textColor="#ABB6BB" android:textSize="10dp"/>
+  </LinearLayout>
+  <TextView android:id="@+id/xbody" android:layout_width="match_parent" android:layout_height="wrap_content"
+   android:layout_marginTop="4dp" android:textColor="#F5F7F9" android:textSize="13dp" android:lineSpacingExtra="1dp"/>
+  <FrameLayout android:id="@+id/xmedia" android:layout_width="match_parent" android:layout_height="144dp"
+   android:layout_marginTop="8dp" android:visibility="gone" android:clipToOutline="true" android:background="@drawable/xshade">
+   <ImageView android:id="@+id/ximage" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:scaleType="fitCenter" android:importantForAccessibility="no"/>
+   <TextView android:id="@+id/xplay" android:layout_width="44dp" android:layout_height="44dp" android:layout_gravity="center"
+    android:gravity="center" android:text="▶" android:paddingStart="3dp" android:textSize="21dp" android:textColor="#FFFFFF"
+    android:visibility="gone" android:background="@drawable/xshade" android:contentDescription="Open video on X"/>
+   <TextView android:id="@+id/xnumber" android:layout_width="wrap_content" android:layout_height="wrap_content"
+    android:layout_gravity="bottom|end" android:layout_margin="6dp" android:paddingVertical="4dp" android:paddingHorizontal="8dp"
+    android:textSize="11dp" android:textColor="#FFFFFF" android:background="@drawable/xshade" android:visibility="gone"/>
+  </FrameLayout>
+ </LinearLayout>
+ <TextView android:id="@+id/xstripe" android:layout_width="3dp" android:layout_height="match_parent"
+    android:layout_marginVertical="13dp" android:importantForAccessibility="no"/>
+</FrameLayout>

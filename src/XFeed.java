@@ -1,0 +1,279 @@
+package io.github.alexiaxaxa.orbitfeed;
+
+import android.app.*;
+import android.content.*;
+import android.graphics.*;
+import android.net.Uri;
+import android.view.*;
+import android.widget.*;
+import java.util.*;
+import java.time.*;
+import java.time.format.DateTimeFormatter;
+import static android.util.TypedValue.COMPLEX_UNIT_DIP;
+
+final class XFeed {
+    static final int ALL=0, PREV=20, NEXT=21, RELOAD=12;
+    static final int[] PERIODS={0,30,60,120,360};
+    static final String[] LABELS={"Manual only","Every 30 minutes","Every hour","Every 2 hours","Every 6 hours"};
+    static final Set<String> loading=Collections.synchronizedSet(new HashSet<>());
+    static String status(Board.Tile t){
+        if(loading.contains(t.key))return "Loading posts…";
+        String hint="Pull down at the top or up at the end to refresh.";
+        return t.unit.isEmpty()?hint:t.unit+"\n"+hint;
+    }
+    static void configure(Studio a,Board.Tile old){new XAuthors(a,old);}
+    static void request(Context c,int slot,Board.Tile t,Runnable complete){
+        if(complete==null){XJob.now(c,slot,t.key);return;}
+        Context app=c.getApplicationContext();
+        if(!loading.add(t.key))return;
+        XJob.queue.execute(()->{
+            try{XSource.update(app,slot,t,true);}
+            finally{loading.remove(t.key);app.getMainExecutor().execute(complete);}
+            for(XJob.Target pinned:XJob.targets(app))if(pinned.slot==slot&&pinned.tile.key.equals(t.key)){
+                if(XMedia.warm(app,pinned.tile))BoardProvider.refresh(app,slot);
+                break;
+            }
+        });
+    }
+    static void reload(Studio a,Board.Tile t){
+        int slot=a.slot;
+        if(loading.contains(t.key)){a.toast("Already refreshing");return;}
+        request(a,slot,t,()->{
+            if(a.isDestroyed()||a.isFinishing()||a.slot!=slot)return;
+            a.board=Board.read(a,slot);a.selected=a.board.find(t.key);a.refresh();
+            if(a.selected!=null&&!a.selected.unit.isEmpty())a.toast(a.selected.unit);
+        });a.refresh();
+    }
+    static List<XSource.Post> filtered(Board.Tile t){
+        String[] people=t.target.split(",");List<XSource.Post> out=XSource.decode(t.path);
+        if(t.count>0&&t.count<=people.length)out.removeIf(post->!people[t.count-1].equalsIgnoreCase(post.name));
+        out.sort(XSource.NEWEST);return out;
+    }
+    static void select(Board.Tile t,int action){
+        int n=t.target.split(",").length;
+        if(action==NEXT)t.count=t.count>=n?1:t.count+1;
+        else if(action==PREV)t.count=t.count<=1?n:t.count-1;
+        else if(action>=0&&action<=n)t.count=action;
+    }
+    static void choose(Context c,int slot,String key,int action){
+        synchronized(Board.class){
+            Board b=Board.read(c,slot);Board.Tile t=b.find(key);if(t==null||!t.type.equals("xfeed"))return;
+            select(t,action);b.save(c,slot);
+        }
+    }
+    static String date(XSource.Post p){
+        return Instant.ofEpochMilli(p.time).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("dd.MM  HH:mm"))+"  ↗";
+    }
+    static String empty(Board.Tile t){
+        if(loading.contains(t.key))return "Loading posts…";
+        return t.unit.isEmpty()?"No posts yet":t.unit;
+    }
+    static String stamp(Board.Tile t){
+        if(loading.contains(t.key))return "…";
+        if(t.stamp.isEmpty())return t.unit.isEmpty()?"—":"Error";
+        return t.stamp.replace(" ","\n");
+    }
+    static RemoteViews widget(Context c,Board.Tile t,int id,int slot,int width){
+        String pkg=c.getPackageName();
+        int listId=R.id.xlist;
+        RemoteViews rv=new RemoteViews(pkg,R.layout.xfeed);
+        String[] people=t.target.split(",");
+        XColors colors=new XColors(t);
+        boolean all=t.count<=0||t.count>people.length;
+        List<XSource.Post> posts=filtered(t);
+        rv.setTextViewText(R.id.xcurrent,all&&people.length>1?"Accounts · "+people.length:
+            XProfile.label(posts,people[all?0:t.count-1]));
+        rv.setTextViewText(R.id.xupdated,stamp(t));
+        rv.setTextColor(R.id.xupdated,t.unit.isEmpty()?0xffc1cdd1:0xffff8c95);
+        for(int v:new int[]{R.id.xall,R.id.xcurrent}){
+            boolean on=all==(v==R.id.xall);
+            rv.setInt(v,"setBackgroundResource",on?R.drawable.xactive:R.drawable.xbutton);
+            rv.setTextColor(v,on?Studio.BG:Studio.WHITE);
+        }
+        if(!all){
+            rv.setInt(R.id.xcurrent,"setBackgroundResource",R.drawable.xbutton);
+            rv.setTextColor(R.id.xcurrent,colors.get(people[t.count-1]));
+        }
+        if(width<280&&android.os.Build.VERSION.SDK_INT>=31){
+            rv.setTextViewText(R.id.xall,"All");
+            for(int v:new int[]{R.id.xprev,R.id.xnext,R.id.xadd,R.id.xall})
+                rv.setViewLayoutWidth(v,v==R.id.xall?29:22,COMPLEX_UNIT_DIP);
+            if(width<200)rv.setViewLayoutWidth(R.id.xupdated,34,COMPLEX_UNIT_DIP);
+        }
+        if(people.length==1){
+            rv.setViewVisibility(R.id.xprev,View.GONE);
+            rv.setViewVisibility(R.id.xnext,View.GONE);
+        }
+        rv.setViewVisibility(listId,posts.isEmpty()?View.GONE:View.VISIBLE);
+        rv.setViewVisibility(R.id.xempty,posts.isEmpty()?View.VISIBLE:View.GONE);
+        rv.setTextViewText(R.id.xempty,empty(t));
+        if(id>=0)bindActions(c,t,rv,id,slot);
+        if(!posts.isEmpty()){
+            Intent open=new Intent(c,XPost.class).setData(Uri.parse("orbitfeed://posts/"+id+"/"+t.key))
+                .putExtra("slot",slot).putExtra("key",t.key);
+            rv.setPendingIntentTemplate(listId,PendingIntent.getActivity(c,id,open,
+                PendingIntent.FLAG_UPDATE_CURRENT|(android.os.Build.VERSION.SDK_INT>=31?PendingIntent.FLAG_MUTABLE:0)));
+            if(android.os.Build.VERSION.SDK_INT>=31){
+                Modern.bind(rv,rows(c,t,posts));
+            }else{
+                Intent data=new Intent(c,LegacyRows.class).setData(Uri.parse("orbitfeed://list/"+id+"/"+slot)).putExtra("slot",slot);
+                rv.setRemoteAdapter(listId,data);
+            }
+            rv.setScrollPosition(listId,0);
+        }
+        return rv;
+    }
+    static class Modern {
+        static void bind(RemoteViews rv,List<RemoteViews> data){
+            RemoteViews.RemoteCollectionItems.Builder builder=new RemoteViews.RemoteCollectionItems.Builder().setViewTypeCount(1);
+            for(int i=0;i<data.size();i++)builder.addItem(i,data.get(i));
+            rv.setRemoteAdapter(R.id.xlist,builder.build());
+        }
+    }
+    static List<RemoteViews> rows(Context c,Board.Tile t,List<XSource.Post> posts){
+            List<RemoteViews> result=new ArrayList<>();
+            String pkg=c.getPackageName();
+            int[] covers={6};
+            XColors colors=new XColors(t);
+            XRules rules=new XRules(t);
+            XProfile.Icons icons=new XProfile.Icons();
+            for(XSource.Post p:posts){
+                RemoteViews row=new RemoteViews(pkg,R.layout.xpost);
+                row.setImageViewBitmap(R.id.xavatar,icons.remote(c,p,colors.get(p.name)));
+                row.setTextViewText(R.id.xauthor,p.label());row.setTextViewText(R.id.xdate,date(p));
+                row.setTextViewText(R.id.xbody,p.text);
+                row.setInt(R.id.xcard,"setBackgroundResource",rules.matches(p)?R.drawable.xalert:R.drawable.xcard);
+                XGallery.remote(c,row,p,covers);
+                row.setTextColor(R.id.xauthor,colors.get(p.name));
+                row.setInt(R.id.xstripe,"setBackgroundColor",colors.get(p.name));
+                row.setOnClickFillInIntent(R.id.xitem,new Intent().putExtra("post",p.id));
+                result.add(row);
+            }
+            return result;
+    }
+    static void bindActions(Context c,Board.Tile t,RemoteViews rv,int id,int slot){
+        int[] controls={R.id.xall,R.id.xprev,R.id.xnext,R.id.xcurrent,R.id.xupdated};
+        int[] values={ALL,PREV,NEXT,NEXT,RELOAD};
+        String[] labels={"All accounts","Previous account","Next account","Next account",
+            (t.stamp.isEmpty()?"":"Updated "+t.stamp+". ")+"Refresh feed"};
+        for(int j=0;j<controls.length;j++){
+            int v=controls[j];
+            Intent tap=new Intent(c,BoardProvider.class).setAction(BoardProvider.TAP).putExtra("id",id)
+                .putExtra("key",t.key).putExtra("region",values[j]);
+            rv.setContentDescription(v,labels[j]);
+            rv.setOnClickPendingIntent(v,PendingIntent.getBroadcast(c,Objects.hash(id,t.key,v),tap,BoardProvider.FLAGS));
+        }
+        Intent edit=new Intent(c,Studio.class).putExtra("slot",slot);
+        edit.putExtra("xsettings",t.key);
+        rv.setContentDescription(R.id.xadd,"Add author");
+        rv.setOnClickPendingIntent(R.id.xadd,PendingIntent.getActivity(c,Objects.hash(id,t.key,R.id.xadd),edit,BoardProvider.FLAGS));
+    }
+    static void settings(Studio a){
+        String key=a.getIntent().getStringExtra("xsettings");
+        if(key==null)return;
+        a.getIntent().removeExtra("xsettings");
+        Board.Tile t=a.board.find(key);
+        if(t!=null&&"xfeed".equals(t.type))configure(a,t);
+    }
+    static void open(Studio a,XSource.Post post){
+        try{a.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(post.link())));}
+        catch(RuntimeException e){a.toast("Could not open link");}
+    }
+    static void bindRows(Studio a,ListView list,XColors colors,List<XSource.Post> posts,XRules rules){
+        XGallery gallery=new XGallery();
+        XProfile.Icons icons=new XProfile.Icons();
+        list.setAdapter(new BaseAdapter(){
+            public int getCount(){return posts.size();}
+            public Object getItem(int i){return posts.get(i);}
+            public long getItemId(int i){return i;}
+            public View getView(int i,View view,ViewGroup parent){
+                if(view==null)view=a.getLayoutInflater().inflate(R.layout.xpost,parent,false);
+                XSource.Post p=posts.get(i);
+                icons.bind(a,view.findViewById(R.id.xavatar),p,colors.get(p.name));
+                ((TextView)view.findViewById(R.id.xauthor)).setText(p.label());
+                ((TextView)view.findViewById(R.id.xauthor)).setTextColor(colors.get(p.name));
+                view.findViewById(R.id.xstripe).setBackgroundColor(colors.get(p.name));
+                ((TextView)view.findViewById(R.id.xdate)).setText(date(p));
+                ((TextView)view.findViewById(R.id.xbody)).setText(p.text);
+                view.findViewById(R.id.xcard).setBackgroundResource(rules.matches(p)?R.drawable.xalert:R.drawable.xcard);
+                gallery.bind(a,view,p);return view;
+            }
+        });
+        list.setOnItemClickListener((parent,v,i,item)->open(a,posts.get(i)));
+        list.setOnTouchListener((v,e)->{
+            int action=e.getActionMasked();
+            if(action==MotionEvent.ACTION_DOWN)v.getParent().requestDisallowInterceptTouchEvent(list.canScrollVertically(-1)||list.canScrollVertically(1));
+            if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL)v.getParent().requestDisallowInterceptTouchEvent(false);
+            return false;
+        });
+        list.setSelection(0);
+    }
+    static View local(Studio a,Board.Tile t,FrameLayout box,int width){
+        View root=a.getLayoutInflater().inflate(R.layout.xfeed,box,false);
+        ListView list=root.findViewById(R.id.xlist);
+        XColors colors=new XColors(t);
+        List<XSource.Post> posts=filtered(t);bindRows(a,list,colors,posts,new XRules(t));
+        List<XSource.Post> profiles=t.count==0?posts:XSource.decode(t.path);
+        TextView message=root.findViewById(R.id.xempty);
+        message.setText(empty(t));message.setVisibility(posts.isEmpty()?View.VISIBLE:View.GONE);
+        list.setVisibility(posts.isEmpty()?View.GONE:View.VISIBLE);
+        TextView updated=root.findViewById(R.id.xupdated);
+        updated.setText(stamp(t));
+        if(!t.unit.isEmpty())updated.setTextColor(0xffff8c95);
+        LinearLayout header=root.findViewById(R.id.xheader);
+        header.removeView(root.findViewById(R.id.xprev));header.removeView(root.findViewById(R.id.xnext));header.removeView(root.findViewById(R.id.xcurrent));
+        String[] people=t.target.split(",");
+        java.util.function.IntConsumer pick=which->{
+            if(!a.live)return;
+            if(which==t.count){list.setSelection(0);return;}
+            choose(a,a.slot,t.key,which);a.board=Board.read(a,a.slot);a.selected=a.board.find(t.key);
+            BoardProvider.refresh(a,a.slot);a.refresh();
+        };
+        HorizontalScrollView rail=new HorizontalScrollView(a){
+            float downX,downY;
+            @Override public boolean dispatchTouchEvent(MotionEvent e){
+                if(e.getActionMasked()==MotionEvent.ACTION_DOWN){
+                    downX=e.getX();downY=e.getY();getParent().requestDisallowInterceptTouchEvent(true);
+                }
+                if(e.getActionMasked()==MotionEvent.ACTION_UP||e.getActionMasked()==MotionEvent.ACTION_CANCEL){
+                    getParent().requestDisallowInterceptTouchEvent(false);
+                    float dx=e.getX()-downX;
+                    if(e.getActionMasked()==MotionEvent.ACTION_UP&&Math.abs(dx)>a.dp(28)&&Math.abs(dx)>Math.abs(e.getY()-downY)
+                        &&!canScrollHorizontally(1)&&!canScrollHorizontally(-1)){
+                        MotionEvent cancel=MotionEvent.obtain(e);cancel.setAction(MotionEvent.ACTION_CANCEL);
+                        super.dispatchTouchEvent(cancel);cancel.recycle();
+                        pick.accept(dx<0?(t.count>=people.length?1:t.count+1):(t.count<=1?people.length:t.count-1));
+                        return true;
+                    }
+                }
+                return super.dispatchTouchEvent(e);
+            }
+        };
+        rail.setHorizontalScrollBarEnabled(false);rail.setFillViewport(true);
+        LinearLayout chips=new LinearLayout(a);rail.addView(chips,new FrameLayout.LayoutParams(-2,-1));
+        header.addView(rail,1,new LinearLayout.LayoutParams(0,-1,1));
+        for(int n=0;n<=people.length;n++){
+            int action=n;
+            TextView chip;
+            if(n==0)chip=root.findViewById(R.id.xall);
+            else{
+                chip=new TextView(a);chip.setText(XProfile.label(profiles,people[n-1]));
+                chip.setSingleLine(true);chip.setEllipsize(android.text.TextUtils.TruncateAt.END);chip.setMaxWidth(a.dp(155));chip.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP,13);
+                chip.setTypeface(Typeface.create("sans-serif-medium",0));chip.setGravity(Gravity.CENTER);
+                chip.setPadding(a.dp(11),0,a.dp(11),0);chip.setSingleLine();chip.setMinWidth(a.dp(88));
+                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-1,1);lp.setMargins(a.dp(2),0,a.dp(2),0);
+                chips.addView(chip,lp);
+                if(n==t.count)rail.post(()->rail.scrollTo(Math.max(0,chip.getLeft()-(rail.getWidth()-chip.getWidth())/2),0));
+            }
+            int accent=n==0?Studio.COLORS[0]:colors.get(people[n-1]);
+            if(n==t.count)chip.setBackground(a.bg(accent));else chip.setBackgroundResource(R.drawable.xbutton);
+            chip.setTextColor(n==t.count?Studio.BG:n==0?Studio.WHITE:accent);
+            chip.setOnClickListener(v->pick.accept(action));
+        }
+        if(!a.live)return root;
+        root.findViewById(R.id.xadd).setOnClickListener(v->configure(a,t));
+        updated.setContentDescription((t.stamp.isEmpty()?"":"Updated "+t.stamp+". ")+"Refresh feed");
+        updated.setOnClickListener(v->reload(a,t));
+        return new XPull(a,root,list,t.key,()->reload(a,t));
+    }
+}

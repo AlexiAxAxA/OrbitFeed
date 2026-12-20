@@ -1,0 +1,9 @@
+.signing/
+dist/
+*.p12
+*.jks
+*.apk
+*.idsig
+*.key
+local.properties
+__pycache__/

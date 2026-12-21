@@ -2,11 +2,11 @@
 
 An Android and iPhone home screen widget for following public X accounts. Put up to six accounts in a feed and give each author a different list of keywords. Matching posts get a red outline, even in the combined timeline.
 
-**[Download the signed Android APK](https://github.com/AlexiAxAxA/OrbitFeed/releases/download/v1.2.1/OrbitFeed-1.2.1.apk)** · [Release notes and SHA-256](https://github.com/AlexiAxAxA/OrbitFeed/releases/latest) · [iPhone project](#iphone) · English
+**[Download the signed Android APK](https://github.com/AlexiAxAxA/OrbitFeed/releases/download/v1/OrbitFeed-1.apk)** · [Release notes and SHA-256](https://github.com/AlexiAxAxA/OrbitFeed/releases/latest) · [iPhone project](#iphone) · English
 
 ## Account picker and refresh
 
-Tap **Accounts ▾** to jump to one author or return to **All accounts**. Pull down in the app to reveal the animated gradient **new** strip. Release after the strip opens to request fresh posts. On the Android home screen, tap **Accounts ▾** to open the picker inside the widget. Pull down on the newest post to reveal the animated **new** above it. With one account, the name replaces the picker and **X All** is hidden. On iPhone, use the refresh arrow.
+Tap **Accounts ▾** to jump to one author or return to **All accounts**. Pull down in the app to reveal the animated gradient **new** strip. On Android, hold it open for two seconds and release to request fresh posts. On the Android home screen, tap **Accounts ▾** to open the picker inside the widget. Slowly pull down on the newest post so the **new** area takes at least two seconds to open. With one account, the name replaces the picker and **X All** is hidden. On iPhone, use the refresh arrow.
 
 <p>
   <img src="docs/pull.png" height="420" alt="Android pull down gesture showing the gradient new loader">
@@ -21,7 +21,7 @@ The Android 15 emulator shows the in-app gesture, inline widget picker and pull 
 
 ## iPhone
 
-**[Download the Xcode project](https://github.com/AlexiAxAxA/OrbitFeed/releases/download/v1.1.0/OrbitFeed-iPhone-Xcode.zip)** · iOS 18+ · SwiftUI and WidgetKit
+**[Download the Xcode project](https://github.com/AlexiAxAxA/OrbitFeed/releases/download/v1/OrbitFeed-iPhone-Xcode.zip)** · iOS 18+ · SwiftUI and WidgetKit
 
 OrbitFeed for iPhone includes a companion app and medium and large widgets. The ZIP contains source and an Xcode project. Installation on a physical iPhone requires a Mac, Xcode and Apple signing with App Groups. This release has no App Store or TestFlight build.
 
@@ -49,11 +49,13 @@ Use **Feeds → New feed** to create separate widgets for different topics. To r
 | --- | --- | --- |
 | Switch accounts | Tap Accounts ▾ or the author name, or use ‹ and › | Open Accounts ▾ or swipe through names |
 | See the combined timeline | Tap All | Accounts ▾ → All accounts |
-| Refresh | Pull down on the newest post to reveal **new** | Pull down until the **new** strip opens, then release. You can also tap the date |
+| Refresh | Take at least two seconds to pull **new** fully into view | Pull down until the **new** strip opens, hold for two seconds, then release. You can also tap the date |
 | View media | Tap a post to open the original | Swipe sideways on a multi-photo preview |
 | Edit accounts and words | Tap ＋ | Tap ＋ |
 
-On Android, the timestamp shows the last successful update. Loading the **new** row above the latest post can start a refresh. This is experimental. The widget waits 1.5 seconds before requesting posts so the animated letters remain visible. Launchers may load rows early or reuse cached views. Automatic requests from this row are limited to one per feed every 30 seconds and suppressed for two seconds after rendering. Tap **new** if the list is short or your launcher does not trigger a refresh.
+On Android, the timestamp shows the last successful update. Home screen widgets cannot observe a finger release. OrbitFeed uses the time between the launcher loading the two edges of the pull area. The interval must be 2–7 seconds. Quick swipes and stale requests are ignored. Pull requests are limited to one every 30 seconds per feed. The animation stops even if the network is unavailable.
+
+The gesture is experimental. The widget starts with a regular newest-first list and only enables the pull area when the launcher reports the top post in position. Feeds with fewer than four posts and launchers that preload the pull area keep the regular list. Use the app to refresh in those cases.
 
 Posts appear newest first. The reader keeps up to 16 posts per author and shows up to 750 characters per post. The widget limits image previews to keep updates small. Tap a post for the full text or video. Videos never autoplay in the widget.
 
@@ -84,7 +86,7 @@ python3 build.py
 
 On Windows PowerShell, set `$env:ANDROID_PLATFORM = "android-37.0"` if using that platform and run `python -X utf8 build.py`.
 
-The script compiles sources, runs the checks in [CoreTest](tests/CoreTest.java), packages the APK and verifies its signature. It generates a local signing identity in `.signing/` on first use. Keep this directory private and backed up. A local build has a different signature from the published release. Output is written to `dist/OrbitFeed-1.2.1.apk`.
+The script compiles sources, runs the checks in [CoreTest](tests/CoreTest.java), packages the APK and verifies its signature. It generates a local signing identity in `.signing/` on first use. Keep this directory private and backed up. A local build has a different signature from the published release. Output is written to `dist/OrbitFeed-1.apk`.
 
 ## Credits
 

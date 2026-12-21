@@ -112,28 +112,23 @@ final class XFeed {
             PendingIntent openPost=PendingIntent.getActivity(c,id,open,
                 PendingIntent.FLAG_UPDATE_CURRENT|(android.os.Build.VERSION.SDK_INT>=31?PendingIntent.FLAG_MUTABLE:0));
             rv.setPendingIntentTemplate(listId,openPost);
+            boolean enablePull=!menu&&posts.size()>=4&&EdgeArt.prepare(c,id);
+            if(enablePull){
+                rv.setViewVisibility(R.id.xpullList,View.INVISIBLE);
+                rv.setPendingIntentTemplate(R.id.xpullList,openPost);
+            }
             if(android.os.Build.VERSION.SDK_INT>=31){
                 List<RemoteViews> plain=rows(c,t,posts);
                 Modern.bind(rv,listId,plain,1);
-                if(!menu&&posts.size()>=4&&EdgeArt.prepare(c,id)){
-                    List<RemoteViews> pull=new ArrayList<>(plain);
-                    RemoteViews first=rows(c,t,posts.subList(0,1)).get(0);
-                    EdgeArt.bind(c,id,first,R.id.xready,"ready");
-                    pull.set(0,first);
-                    RemoteViews begin=new RemoteViews(pkg,R.layout.xpull);
-                    RemoteViews finish=new RemoteViews(pkg,R.layout.xfinish);
-                    EdgeArt.bind(c,id,begin,R.id.xmark,"start");
-                    EdgeArt.bind(c,id,finish,R.id.xmark,"finish");
-                    pull.add(0,new RemoteViews(pkg,R.layout.xgap));
-                    pull.add(0,begin);
-                    pull.add(0,finish);
-                    rv.setViewVisibility(R.id.xpullList,View.INVISIBLE);
-                    rv.setPendingIntentTemplate(R.id.xpullList,openPost);
-                    Modern.bind(rv,R.id.xpullList,pull,4);
-                }
+                if(enablePull)Modern.bind(rv,R.id.xpullList,pullRows(c,t,posts,id,plain),4);
             }else{
                 Intent data=new Intent(c,LegacyRows.class).setData(Uri.parse("orbitfeed://list/"+id+"/"+slot)).putExtra("slot",slot);
                 rv.setRemoteAdapter(listId,data);
+                if(enablePull){
+                    Intent pull=new Intent(data).setData(Uri.parse("orbitfeed://pull/"+id+"/"+slot))
+                        .putExtra("pullId",id);
+                    rv.setRemoteAdapter(R.id.xpullList,pull);
+                }
             }
             rv.setScrollPosition(listId,0);
         }
@@ -145,6 +140,21 @@ final class XFeed {
             for(int i=0;i<data.size();i++)builder.addItem(i,data.get(i));
             rv.setRemoteAdapter(list,builder.build());
         }
+    }
+    static List<RemoteViews> pullRows(Context c,Board.Tile t,List<XSource.Post> posts,int id,List<RemoteViews> plain){
+        List<RemoteViews> pull=new ArrayList<>(plain);
+        String pkg=c.getPackageName();
+        RemoteViews first=rows(c,t,posts.subList(0,1)).get(0);
+        EdgeArt.bind(c,id,first,R.id.xready,"ready");
+        pull.set(0,first);
+        RemoteViews begin=new RemoteViews(pkg,R.layout.xpull);
+        RemoteViews finish=new RemoteViews(pkg,R.layout.xfinish);
+        EdgeArt.bind(c,id,begin,R.id.xmark,"start");
+        EdgeArt.bind(c,id,finish,R.id.xmark,"finish");
+        pull.add(0,new RemoteViews(pkg,R.layout.xgap));
+        pull.add(0,begin);
+        pull.add(0,finish);
+        return pull;
     }
     static List<RemoteViews> rows(Context c,Board.Tile t,List<XSource.Post> posts){
             List<RemoteViews> result=new ArrayList<>();

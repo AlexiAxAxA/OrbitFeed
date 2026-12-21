@@ -47,7 +47,7 @@ public class EdgeArt extends ContentProvider {
         SharedPreferences p=Board.prefs(c);
         long token=p.getLong("token"+id,0);
         if(token==0)return;
-        later(c,id,token,350,()->{
+        later(c,id,token,Build.VERSION.SDK_INT<31?850:350,()->{
             if(!"waiting".equals(p.getString("state"+id,"")))return;
             p.edit().putString("state"+id,"positioning").apply();
             RemoteViews v=new RemoteViews(c.getPackageName(),layout);

@@ -3,6 +3,12 @@ on:
   push:
     paths: ['src/**','res/**','AndroidManifest.xml','tests/**','build.py','.github/workflows/android.yml']
   workflow_dispatch:
+    inputs:
+      api:
+        description: Android emulator API level
+        type: choice
+        options: ['35','30']
+        default: '35'
 permissions:
   contents: read
 jobs:
@@ -26,7 +32,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: ${{ inputs.api || '35' }}
           arch: x86_64
           disable-animations: true
           script: python3 tests/phone.py

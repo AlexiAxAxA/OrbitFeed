@@ -50,7 +50,14 @@ public class Studio extends Activity {
     }
     @Override protected void onSaveInstanceState(Bundle out){super.onSaveInstanceState(out);out.putInt("slot",slot);}
     @Override protected void onResume(){super.onResume();board=Board.read(this,slot);refresh();}
+    boolean edited;
+    @Override protected void onStop(){
+        super.onStop();
+        if(edited)BoardProvider.returnToFeed(getApplicationContext(),slot);
+        edited=false;
+    }
     void change(){
+        edited=true;
         board.save(this,slot);Board.prefs(this).edit().putInt("active",slot).apply();
         refresh();BoardProvider.refresh(this,slot);
     }

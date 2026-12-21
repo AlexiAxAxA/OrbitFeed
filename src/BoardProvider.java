@@ -37,12 +37,23 @@ public class BoardProvider extends AppWidgetProvider {
         if(b.tiles.isEmpty())return;
         // A newly inflated ListView ignores position requests until it has children.
         // Reapply just the positioning command once the host has measured the list.
+        position(c,id,drawn,view.getLayoutId(),Build.VERSION.SDK_INT<31?850:350);
+    }
+    static void position(Context c,int id,long drawn,int layout,int delay){
         new Handler(Looper.getMainLooper()).postDelayed(()->queue.execute(()->{
             if(Board.prefs(c).getLong("draw"+id,0)!=drawn)return;
-            RemoteViews position=new RemoteViews(c.getPackageName(),view.getLayoutId());
+            RemoteViews position=new RemoteViews(c.getPackageName(),layout);
             position.setScrollPosition(R.id.xlist,2);
-            manager.partiallyUpdateAppWidget(id,position);
-        }),Build.VERSION.SDK_INT<31?850:200);
+            AppWidgetManager.getInstance(c).partiallyUpdateAppWidget(id,position);
+        }),delay);
+    }
+    static void returnToFeed(Context c,int slot){
+        // Some launchers postpone layout while the editor covers the home screen.
+        SharedPreferences p=Board.prefs(c);
+        for(int id:ids(c))if(p.getInt("widget"+id,0)==slot){
+            int layout=p.getBoolean("alt"+id,false)?R.layout.xfeed:R.layout.xfeed_alt;
+            position(c,id,p.getLong("draw"+id,0),layout,550);
+        }
     }
     @Override public void onReceive(Context c,Intent intent){
         String action=intent.getAction();

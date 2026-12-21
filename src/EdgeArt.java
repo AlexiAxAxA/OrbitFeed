@@ -55,11 +55,11 @@ public class EdgeArt extends ContentProvider {
         Board b=Board.read(c,slot);
         if(b.tiles.isEmpty())return;
         Board.Tile t=b.tiles.get(0);
-        android.util.Log.i("OrbitFeed","Pull row bound after "+(now-p.getLong("draw"+id,now)));
         if(!eligible(now-p.getLong("draw"+id,now),now-p.getLong("edge"+slot,0),XFeed.filtered(t).size()))return;
         if(!c.getSystemService(PowerManager.class).isInteractive())return;
         p.edit().putLong("edge"+slot,now).apply();
         android.util.Log.i("OrbitFeed","Pull row requested a refresh");
-        XJob.now(c,slot,t.key);
+        // Let the launcher trace the word even on very fast RSS responses.
+        XJob.enqueue(c,slot,t.key,1500);
     }
 }

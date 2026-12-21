@@ -20,7 +20,7 @@ public class LegacyRows extends RemoteViewsService {
             public int getCount(){return rows.size();}
             public RemoteViews getViewAt(int n){return n>=0&&n<rows.size()?rows.get(n):null;}
             public RemoteViews getLoadingView(){return null;}
-            public int getViewTypeCount(){return 2;}
+            public int getViewTypeCount(){return 3;}
             public long getItemId(int n){return n;}
             public boolean hasStableIds(){return false;}
         };

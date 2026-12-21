@@ -40,7 +40,7 @@ public class BoardProvider extends AppWidgetProvider {
         new Handler(Looper.getMainLooper()).postDelayed(()->queue.execute(()->{
             if(Board.prefs(c).getLong("draw"+id,0)!=drawn)return;
             RemoteViews position=new RemoteViews(c.getPackageName(),view.getLayoutId());
-            position.setScrollPosition(R.id.xlist,1);
+            position.setScrollPosition(R.id.xlist,2);
             manager.partiallyUpdateAppWidget(id,position);
         }),Build.VERSION.SDK_INT<31?850:350);
     }

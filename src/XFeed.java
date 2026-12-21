@@ -117,13 +117,13 @@ final class XFeed {
                 Intent data=new Intent(c,LegacyRows.class).setData(Uri.parse("orbitfeed://list/"+id+"/"+slot)).putExtra("slot",slot).putExtra("widget",id);
                 rv.setRemoteAdapter(listId,data);
             }
-            rv.setScrollPosition(listId,1);
+            rv.setScrollPosition(listId,2);
         }
         return rv;
     }
     static class Modern {
         static void bind(RemoteViews rv,List<RemoteViews> data){
-            RemoteViews.RemoteCollectionItems.Builder builder=new RemoteViews.RemoteCollectionItems.Builder().setViewTypeCount(2);
+            RemoteViews.RemoteCollectionItems.Builder builder=new RemoteViews.RemoteCollectionItems.Builder().setViewTypeCount(3);
             for(int i=0;i<data.size();i++)builder.addItem(i,data.get(i));
             rv.setRemoteAdapter(R.id.xlist,builder.build());
         }
@@ -151,6 +151,9 @@ final class XFeed {
             boolean auto=id>0&&EdgeArt.bind(c,id,pull);
             pull.setTextViewText(R.id.xwhen,(auto?"Last update  ":"Tap to refresh  ·  ")+t.stamp);
             pull.setOnClickFillInIntent(R.id.xedge,new Intent().putExtra("refresh",true));
+            // Android leaves a fading-edge preview above a smooth-scroll target.
+            // Keep the trigger outside that preview until the user pulls down.
+            result.add(0,new RemoteViews(pkg,R.layout.xgap));
             result.add(0,pull);
             return result;
     }
@@ -232,6 +235,7 @@ final class XFeed {
         View root=a.getLayoutInflater().inflate(R.layout.xfeed,box,false);
         ListView list=root.findViewById(R.id.xlist);
         list.setStackFromBottom(false);
+        ((ViewGroup.MarginLayoutParams)list.getLayoutParams()).topMargin=a.dp(10);
         XColors colors=new XColors(t);
         List<XSource.Post> posts=filtered(t);bindRows(a,list,colors,posts,new XRules(t));
         List<XSource.Post> profiles=t.count==0?posts:XSource.decode(t.path);

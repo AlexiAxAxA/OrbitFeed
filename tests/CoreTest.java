@@ -24,10 +24,6 @@ public class CoreTest {
         String[] labels=Accounts.labels(t.target.split(","),Collections.singletonList(
             new XSource.Post("sky","98","test",100,Collections.emptyList(),profile)));
         check(Arrays.equals(labels,new String[]{"All accounts","Night Sky","Moon"}));
-        check(!PullTiming.accept(1999,40000));
-        check(PullTiming.accept(2000,30000));
-        check(!PullTiming.accept(7001,40000));
-        check(!PullTiming.accept(2300,29999));
         XColors colors=new XColors(t);
         check(colors.get("sky")!=colors.get("Moon"));
         check(colors.get("Sky")==colors.get("sky"));

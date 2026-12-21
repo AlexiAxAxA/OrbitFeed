@@ -38,15 +38,6 @@ public class Studio extends Activity {
         page=new LinearLayout(this);page.setOrientation(1);page.setPadding(dp(16),dp(16),dp(16),dp(26));
         scroll.addView(page);setContentView(scroll);
         board=Board.read(this,slot);
-        XFeed.settings(this);
-    }
-    @Override protected void onNewIntent(Intent intent){
-        super.onNewIntent(intent);
-        setIntent(intent);
-        if(!intent.hasExtra("xsettings"))return;
-        slot=intent.getIntExtra("slot",slot);
-        board=Board.read(this,slot);
-        XFeed.settings(this);
     }
     @Override protected void onSaveInstanceState(Bundle out){super.onSaveInstanceState(out);out.putInt("slot",slot);}
     @Override protected void onResume(){super.onResume();board=Board.read(this,slot);refresh();}
@@ -92,7 +83,7 @@ public class Studio extends Activity {
         box.addView(XFeed.local(this,selected,box,0),new FrameLayout.LayoutParams(-1,-1));
         page.addView(caption(XFeed.status(selected)));
         page.addView(chip("Add to home screen",COLORS[0],v->pin()));
-        page.addView(caption("In the widget, slowly pull down over 2 seconds to reveal new."));
+        page.addView(caption("Tap the refresh arrow in your widget to check for new posts."));
         page.addView(chip("Delete feed",PANEL,v->removeFeed()));
     }
     void removeFeed(){

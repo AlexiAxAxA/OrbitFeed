@@ -43,17 +43,19 @@ public class XJob extends JobService {
             .setPeriodic(ms).setPersisted(true).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
             .setRequiresBatteryNotLow(true).setBackoffCriteria(900000L,JobInfo.BACKOFF_POLICY_EXPONENTIAL).build());
     }
-    static void now(Context c,int slot,String key){
+    static boolean now(Context c,int slot,String key){
         PersistableBundle bundle=new PersistableBundle();bundle.putString("key",key);bundle.putInt("slot",slot);
         JobScheduler system=c.getSystemService(JobScheduler.class);
         int id=10000+(key.hashCode()&0x3fffffff);
-        if(system.getPendingJob(id)!=null)return;
-        system.schedule(new JobInfo.Builder(id,new ComponentName(c,XJob.class)).setExtras(bundle)
-            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setMinimumLatency(0).setOverrideDeadline(1000).build());
+        if(system.getPendingJob(id)!=null)return true;
+        return system.schedule(new JobInfo.Builder(id,new ComponentName(c,XJob.class)).setExtras(bundle)
+            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setMinimumLatency(0).setOverrideDeadline(1000).build())==JobScheduler.RESULT_SUCCESS;
     }
     @Override public boolean onStartJob(JobParameters args){
         int job=args.getJobId();
+        int slot=args.getExtras().getInt("slot",0);
         Future<?> f=queue.submit(()->{
+            boolean notified=false;
             try{
                 long now=System.currentTimeMillis();
                 for(Target target:targets(this)){
@@ -63,11 +65,13 @@ public class XJob extends JobService {
                         if(t.interval<=0||now>=t.checked&&now-t.checked<t.interval*60000L-300000L)continue;
                     }else if(!t.key.equals(args.getExtras().getString("key"))||target.slot!=args.getExtras().getInt("slot"))continue;
                     XSource.update(getApplicationContext(),target.slot,t,job!=PERIODIC);
+                    if(job!=PERIODIC){BoardProvider.finished(getApplicationContext(),slot);notified=true;}
                     Board.Tile current=Board.read(this,target.slot).find(t.key);
                     if(current!=null&&current.type.equals("xfeed")&&XMedia.warm(this,current))
                         BoardProvider.refresh(this,target.slot);
                 }
             }finally{
+                if(job!=PERIODIC&&!notified)BoardProvider.finished(getApplicationContext(),slot);
                 if(!Thread.currentThread().isInterrupted())getMainExecutor().execute(()->{
                     if(running.remove(job)!=null)jobFinished(args,false);
                 });
@@ -76,6 +80,7 @@ public class XJob extends JobService {
         running.put(job,f);return true;
     }
     @Override public boolean onStopJob(JobParameters args){
+        if(args.getJobId()!=PERIODIC)BoardProvider.finished(getApplicationContext(),args.getExtras().getInt("slot",0));
         Future<?> f=running.remove(args.getJobId());if(f!=null)f.cancel(true);return false;
     }
 }

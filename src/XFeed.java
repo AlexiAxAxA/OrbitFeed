@@ -89,72 +89,43 @@ final class XFeed {
         boolean menu=!single&&Board.prefs(c).getBoolean("menu"+id,false);
         String current=all&&people.length>1?"Accounts":XProfile.label(posts,people[all?0:t.count-1]);
         rv.setTextViewText(R.id.xcurrent,single?current:current+(menu?" ▴":" ▾"));
-        rv.setTextViewText(R.id.xupdated,stamp(t));
-        rv.setTextColor(R.id.xupdated,t.unit.isEmpty()?0xffd9dcdf:0xffff8c95);
+        rv.setViewVisibility(R.id.xupdated,View.GONE);
+        rv.setViewVisibility(R.id.xadd,View.GONE);
+        rv.setViewVisibility(R.id.xrefresh,View.VISIBLE);
+        rv.setViewVisibility(R.id.xloading,BoardProvider.busy(slot)?View.VISIBLE:View.GONE);
         rv.setInt(R.id.xall,"setBackgroundResource",all?R.drawable.xactive:R.drawable.xbutton);
         rv.setTextColor(R.id.xall,all?Studio.BG:Studio.WHITE);
         rv.setTextColor(R.id.xcurrent,all?0xff94ffce:colors.get(people[t.count-1]));
         if(width<290&&android.os.Build.VERSION.SDK_INT>=31){
             rv.setViewLayoutWidth(R.id.xall,49,COMPLEX_UNIT_DIP);
-            rv.setViewLayoutWidth(R.id.xadd,34,COMPLEX_UNIT_DIP);
         }
-        for(int arrow:new int[]{R.id.xprev,R.id.xnext})
-            rv.setViewVisibility(arrow,people.length==1||width<314?View.GONE:View.VISIBLE);
         rv.setViewVisibility(R.id.lists,posts.isEmpty()?View.GONE:View.VISIBLE);
         rv.setViewVisibility(R.id.xempty,!menu&&posts.isEmpty()?View.VISIBLE:View.GONE);
         rv.setTextViewText(R.id.xempty,empty(t)+" · Tap to retry");
         rv.setViewVisibility(R.id.xmenu,menu?View.VISIBLE:View.GONE);
         if(menu)showMenu(c,t,rv,id,people,colors);
-        if(id>=0)bindActions(c,t,rv,id,slot);
+        if(id>=0)bindActions(c,t,rv,id);
         if(!posts.isEmpty()){
             Intent open=new Intent(c,XPost.class).setData(Uri.parse("orbitfeed://posts/"+id+"/"+t.key))
                 .putExtra("slot",slot).putExtra("key",t.key);
             PendingIntent openPost=PendingIntent.getActivity(c,id,open,
                 PendingIntent.FLAG_UPDATE_CURRENT|(android.os.Build.VERSION.SDK_INT>=31?PendingIntent.FLAG_MUTABLE:0));
             rv.setPendingIntentTemplate(listId,openPost);
-            boolean enablePull=!menu&&posts.size()>=4&&EdgeArt.prepare(c,id);
-            if(enablePull){
-                rv.setViewVisibility(R.id.xpullList,View.INVISIBLE);
-                rv.setPendingIntentTemplate(R.id.xpullList,openPost);
-            }
             if(android.os.Build.VERSION.SDK_INT>=31){
-                List<RemoteViews> plain=rows(c,t,posts);
-                Modern.bind(rv,listId,plain,1);
-                if(enablePull)Modern.bind(rv,R.id.xpullList,pullRows(c,t,posts,id,plain),4);
+                Modern.bind(rv,listId,rows(c,t,posts));
             }else{
                 Intent data=new Intent(c,LegacyRows.class).setData(Uri.parse("orbitfeed://list/"+id+"/"+slot)).putExtra("slot",slot);
                 rv.setRemoteAdapter(listId,data);
-                if(enablePull){
-                    Intent pull=new Intent(data).setData(Uri.parse("orbitfeed://pull/"+id+"/"+slot+"/"+Board.prefs(c).getLong("token"+id,0)))
-                        .putExtra("pullId",id);
-                    rv.setRemoteAdapter(R.id.xpullList,pull);
-                }
             }
-            rv.setScrollPosition(listId,0);
         }
         return rv;
     }
     static class Modern {
-        static void bind(RemoteViews rv,int list,List<RemoteViews> data,int types){
-            RemoteViews.RemoteCollectionItems.Builder builder=new RemoteViews.RemoteCollectionItems.Builder().setViewTypeCount(types);
+        static void bind(RemoteViews rv,int list,List<RemoteViews> data){
+            RemoteViews.RemoteCollectionItems.Builder builder=new RemoteViews.RemoteCollectionItems.Builder().setViewTypeCount(1);
             for(int i=0;i<data.size();i++)builder.addItem(i,data.get(i));
             rv.setRemoteAdapter(list,builder.build());
         }
-    }
-    static List<RemoteViews> pullRows(Context c,Board.Tile t,List<XSource.Post> posts,int id,List<RemoteViews> plain){
-        List<RemoteViews> pull=new ArrayList<>(plain);
-        String pkg=c.getPackageName();
-        RemoteViews first=rows(c,t,posts.subList(0,1)).get(0);
-        EdgeArt.bind(c,id,first,R.id.xready,"ready");
-        pull.set(0,first);
-        RemoteViews begin=new RemoteViews(pkg,R.layout.xpull);
-        RemoteViews finish=new RemoteViews(pkg,R.layout.xfinish);
-        EdgeArt.bind(c,id,begin,R.id.xmark,"start");
-        EdgeArt.bind(c,id,finish,R.id.xmark,"finish");
-        pull.add(0,new RemoteViews(pkg,R.layout.xgap));
-        pull.add(0,begin);
-        pull.add(0,finish);
-        return pull;
     }
     static List<RemoteViews> rows(Context c,Board.Tile t,List<XSource.Post> posts){
             List<RemoteViews> result=new ArrayList<>();
@@ -200,24 +171,11 @@ final class XFeed {
             action(c,t,rv,id,v,i+1,"Show "+name);
         }
     }
-    static void bindActions(Context c,Board.Tile t,RemoteViews rv,int id,int slot){
+    static void bindActions(Context c,Board.Tile t,RemoteViews rv,int id){
         action(c,t,rv,id,R.id.xall,ALL,"All accounts");
-        action(c,t,rv,id,R.id.xprev,PREV,"Previous account");
-        action(c,t,rv,id,R.id.xnext,NEXT,"Next account");
         if(t.target.contains(","))action(c,t,rv,id,R.id.xcurrent,MENU,"Choose account");
         action(c,t,rv,id,R.id.xempty,RELOAD,"Retry");
-        Intent edit=new Intent(c,Studio.class).putExtra("slot",slot);
-        edit.setAction(c.getPackageName()+".EDIT").addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP|Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        edit.putExtra("xsettings",t.key);
-        rv.setContentDescription(R.id.xadd,"Add author");
-        rv.setOnClickPendingIntent(R.id.xadd,PendingIntent.getActivity(c,Objects.hash(id,t.key,R.id.xadd),edit,BoardProvider.FLAGS));
-    }
-    static void settings(Studio a){
-        String key=a.getIntent().getStringExtra("xsettings");
-        if(key==null)return;
-        a.getIntent().removeExtra("xsettings");
-        Board.Tile t=a.board.find(key);
-        if(t!=null&&"xfeed".equals(t.type))configure(a,t);
+        action(c,t,rv,id,R.id.xrefresh,RELOAD,"Refresh posts");
     }
     static void open(Studio a,XSource.Post post){
         try{a.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(post.link())));}
@@ -265,7 +223,7 @@ final class XFeed {
         updated.setText(stamp(t));
         if(!t.unit.isEmpty())updated.setTextColor(0xffff8c95);
         LinearLayout header=root.findViewById(R.id.xheader);
-        header.removeView(root.findViewById(R.id.xprev));header.removeView(root.findViewById(R.id.xnext));header.removeView(root.findViewById(R.id.xcurrent));
+        header.removeView(root.findViewById(R.id.xcurrent));
         String[] people=t.target.split(",");
         java.util.function.IntConsumer pick=which->{
             if(!a.live)return;
@@ -333,6 +291,7 @@ final class XFeed {
             else chip.setOnClickListener(v->pick.accept(action));
         }
         if(!a.live)return root;
+        root.findViewById(R.id.xadd).setContentDescription("Edit accounts");
         root.findViewById(R.id.xadd).setOnClickListener(v->configure(a,t));
         updated.setContentDescription((t.stamp.isEmpty()?"":"Updated "+t.stamp+". ")+"Refresh feed");
         updated.setOnClickListener(v->reload(a,t));

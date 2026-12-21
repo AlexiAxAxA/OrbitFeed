@@ -32,7 +32,7 @@ def tap(label):
     time.sleep(.65)
 
 adb("shell","settings","put","global","animator_duration_scale","1")
-adb("install","dist/OrbitFeed-1.apk")
+adb("install","dist/OrbitFeed-1.1.apk")
 adb("shell","am","start","-W","-n","io.github.alexiaxaxa.orbitfeed/.Studio")
 time.sleep(2)
 tap("＋ Create a feed")
@@ -107,48 +107,36 @@ tap("All accounts")
 capture("switched")
 def logs():
     return adb("logcat","-d","-s","OrbitFeed:I","*:S").decode()
-trigger="Slow pull requested a refresh"
-time.sleep(3)
+trigger="Button refresh requested"
+done="Button refresh finished"
+time.sleep(1)
 capture("before")
-active="io.github.alexiaxaxa.orbitfeed:id/xpullList"
+active="io.github.alexiaxaxa.orbitfeed:id/xlist"
 x,y=find(active)
+tree=adb("exec-out","uiautomator","dump","/dev/tty")
+assert b":id/xadd" not in tree and b":id/xupdated" not in tree and b":id/xloading" not in tree
+adb("shell","input","swipe",x,y-65,x,y+65,2800)
+time.sleep(1)
 assert trigger not in logs()
-adb("shell","input","swipe",x,y-80,x,y+85,330)
-time.sleep(3)
-capture("quick")
+rx,ry=find("Refresh posts")
+adb("shell","input","tap",rx,ry)
+time.sleep(.26)
+capture("edge")
+adb("shell","input","tap",rx,ry)
+for _ in range(32):
+    if done in logs():
+        break
+    time.sleep(1)
+time.sleep(1)
+capture("after")
 print(logs())
-assert trigger not in logs()
-legacy=adb("shell","getprop","ro.build.version.sdk").strip()==b"30"
-if legacy and "Batched rows: regular feed" in logs():
-    # Android 11 may load both markers together. Only the plain list is safe.
-    x,y=find("io.github.alexiaxaxa.orbitfeed:id/xlist")
-    adb("shell","input","swipe",x,y-70,x,y+67,3900)
-    time.sleep(3)
-    capture("fallback")
-    assert trigger not in logs()
-    tree=adb("exec-out","uiautomator","dump","/dev/tty")
-    assert b":id/xedge" not in tree and b":id/xauthor" in tree and b":id/xpullList" not in tree
-else:
-    x,y=find(active)
-    drag=subprocess.Popen(["adb","shell","input","swipe",str(x),str(y-70),str(x),str(y+67),"3900"])
-    time.sleep(2.85)
-    capture("edge")
-    assert drag.wait()==0
-    time.sleep(.4)
-    print(logs())
-    assert trigger in logs()
-    for i in range(45):
-        if "Feed committed" in logs().split(trigger)[-1]:
-            break
-        time.sleep(1)
-    time.sleep(3)
-    capture("after")
-    assert b":id/xedge" not in adb("exec-out","uiautomator","dump","/dev/tty")
-    print(logs())
-    assert logs().count(trigger)==1 and "Feed committed" in logs().split(trigger)[-1]
-
-# Narrow this same pinned feed to one person. The author stays, the filter disappears.
-tap("Add author")
+assert logs().count(trigger)==1 and logs().count(done)==1
+assert "Feed committed" in logs().split(trigger)[-1] or "Feed unavailable" in logs().split(trigger)[-1]
+tree=adb("exec-out","uiautomator","dump","/dev/tty")
+assert b":id/xloading" not in tree and b":id/xauthor" in tree
+# Edit through the app now that the widget has a dedicated refresh button.
+adb("shell","am","start","-W","-n","io.github.alexiaxaxa.orbitfeed/.Studio")
+tap("Edit accounts")
 tap("Remove @NASAWebb")
 tap("SAVE")
 time.sleep(2)

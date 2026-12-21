@@ -175,16 +175,19 @@ final class XSource {
             try{posts.addAll(read(name,manual));}catch(Exception e){errors.add("@"+name);}
         }
         if(Thread.currentThread().isInterrupted())return;
+        boolean changed;
         synchronized(Board.class){
             Board b=Board.read(c,slot);Board.Tile t=b.find(tile.key);
             if(t==null||!t.type.equals("xfeed")||!t.target.equals(names))return;
             String value=merge(names,t.path,posts);
+            String issue=errors.isEmpty()?"":"No recent data for "+String.join(", ",errors);
+            changed=!value.equals(t.path)||!issue.equals(t.unit);
             t.path=value;t.checked=System.currentTimeMillis();
-            t.unit=errors.isEmpty()?"":"No recent data for "+String.join(", ",errors);
+            t.unit=issue;
             if(!posts.isEmpty())t.stamp=LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM HH:mm"));
             b.save(c,slot);
             android.util.Log.i("OrbitFeed",posts.isEmpty()?"Feed unavailable":"Feed committed");
         }
-        BoardProvider.refresh(c,slot);
+        if(changed)BoardProvider.refresh(c,slot);
     }
 }

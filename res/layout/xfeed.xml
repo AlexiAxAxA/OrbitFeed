@@ -6,21 +6,14 @@
     android:textSize="14dp" android:paddingHorizontal="2dp" android:layout_marginHorizontal="3dp" android:background="@drawable/xbutton"
     android:singleLine="true" android:ellipsize="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp"
     android:autoSizeMaxTextSize="14dp" android:autoSizeStepGranularity="1dp"/>
-  <TextView android:id="@+id/xprev" android:layout_width="24dp" android:layout_weight="0" android:layout_height="match_parent"
-    android:text="‹" android:textColor="#F5F7F9" android:fontFamily="sans-serif-medium" android:gravity="center"
-    android:textSize="22dp" android:paddingHorizontal="2dp" android:layout_marginHorizontal="3dp" android:background="@drawable/xbutton"
-    android:singleLine="true" android:ellipsize="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp"
-    android:autoSizeMaxTextSize="22dp" android:autoSizeStepGranularity="1dp"/>
   <TextView android:id="@+id/xcurrent" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
     android:text="" android:textColor="#F5F7F9" android:fontFamily="sans-serif-medium" android:gravity="center"
     android:textSize="15dp" android:paddingHorizontal="2dp" android:layout_marginHorizontal="3dp" android:background="@drawable/xbutton"
     android:singleLine="true" android:ellipsize="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp"
     android:autoSizeMaxTextSize="15dp" android:autoSizeStepGranularity="1dp"/>
-  <TextView android:id="@+id/xnext" android:layout_width="24dp" android:layout_weight="0" android:layout_height="match_parent"
-    android:text="›" android:textColor="#F5F7F9" android:fontFamily="sans-serif-medium" android:gravity="center"
-    android:textSize="22dp" android:paddingHorizontal="2dp" android:layout_marginHorizontal="3dp" android:background="@drawable/xbutton"
-    android:singleLine="true" android:ellipsize="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp"
-    android:autoSizeMaxTextSize="22dp" android:autoSizeStepGranularity="1dp"/>
+  <ImageView android:id="@+id/xrefresh" android:layout_width="44dp" android:layout_height="match_parent"
+    android:layout_marginHorizontal="3dp" android:padding="9dp" android:background="@drawable/xbutton"
+    android:src="@drawable/refresh" android:scaleType="fitCenter" android:visibility="gone"/>
   <TextView android:id="@+id/xadd" android:layout_width="40dp" android:layout_weight="0" android:layout_height="match_parent"
     android:text="＋" android:textColor="#F5F7F9" android:fontFamily="sans-serif-medium" android:gravity="center"
     android:textSize="23dp" android:paddingHorizontal="2dp" android:layout_marginHorizontal="3dp" android:background="@drawable/xbutton"
@@ -63,12 +56,14 @@
     android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10dp" android:autoSizeMaxTextSize="15dp" android:autoSizeStepGranularity="1dp"/>
   </LinearLayout>
  </LinearLayout>
+ <FrameLayout android:id="@+id/xloading" android:layout_width="match_parent" android:layout_height="56dp"
+    android:visibility="gone" android:layout_marginTop="8dp" android:layout_marginHorizontal="3dp"
+    android:background="@drawable/xbutton" android:contentDescription="Refreshing posts">
+  <ProgressBar style="?android:attr/progressBarStyle" android:layout_width="90dp" android:layout_height="28dp"
+    android:layout_gravity="center" android:indeterminateOnly="true" android:indeterminate="true"
+    android:indeterminateTint="@null" android:indeterminateDrawable="@drawable/new_motion" android:importantForAccessibility="no"/>
+ </FrameLayout>
  <FrameLayout android:id="@+id/lists" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
- <ListView android:id="@+id/xpullList" android:stackFromBottom="true" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent"
-     android:divider="@null" android:dividerHeight="0dp" android:scrollbars="vertical"
-    android:scrollbarThumbVertical="@drawable/xthumb" android:scrollbarTrackVertical="@drawable/xtrack" android:fadeScrollbars="false"
-    android:scrollbarSize="3dp" android:scrollbarStyle="insideOverlay" android:overScrollMode="ifContentScrolls"
-    android:listSelector="@android:color/transparent" android:cacheColorHint="@android:color/transparent"/>
  <ListView android:id="@+id/xlist" android:layout_width="match_parent" android:layout_height="match_parent"
     android:layout_marginTop="12dp" android:divider="@null" android:dividerHeight="0dp" android:scrollbars="vertical"
     android:scrollbarThumbVertical="@drawable/xthumb" android:scrollbarTrackVertical="@drawable/xtrack" android:fadeScrollbars="false"

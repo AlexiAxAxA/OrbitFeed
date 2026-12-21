@@ -33,6 +33,7 @@ struct Feed: Codable {
     var posts: [Post] = []
     var updated: Date?
     var failed: [String] = []
+    var menu = false
     var selected = ""
     var visible: [Post] {
         posts.filter { selected.isEmpty || $0.handle.lowercased() == selected }

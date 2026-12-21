@@ -125,7 +125,7 @@ final class XFeed {
                 Intent data=new Intent(c,LegacyRows.class).setData(Uri.parse("orbitfeed://list/"+id+"/"+slot)).putExtra("slot",slot);
                 rv.setRemoteAdapter(listId,data);
                 if(enablePull){
-                    Intent pull=new Intent(data).setData(Uri.parse("orbitfeed://pull/"+id+"/"+slot))
+                    Intent pull=new Intent(data).setData(Uri.parse("orbitfeed://pull/"+id+"/"+slot+"/"+Board.prefs(c).getLong("token"+id,0)))
                         .putExtra("pullId",id);
                     rv.setRemoteAdapter(R.id.xpullList,pull);
                 }

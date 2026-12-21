@@ -22,7 +22,11 @@ public class LegacyRows extends RemoteViewsService {
             public void onDestroy(){rows=Collections.emptyList();}
             public int getCount(){return rows.size();}
             public RemoteViews getViewAt(int n){return n>=0&&n<rows.size()?rows.get(n):null;}
-            public RemoteViews getLoadingView(){return null;}
+            public RemoteViews getLoadingView(){
+                // Supplying a measured placeholder prevents the host from binding row zero
+                // just to estimate the height of every unloaded post.
+                return id>0?new RemoteViews(getPackageName(),R.layout.xpending):null;
+            }
             public int getViewTypeCount(){return id>0?4:1;}
             public long getItemId(int n){return n;}
             public boolean hasStableIds(){return false;}

@@ -35,7 +35,6 @@ public class BoardProvider extends AppWidgetProvider {
         EdgeArt.position(c,id,view.getLayoutId());
         if(Build.VERSION.SDK_INT<31){
             manager.notifyAppWidgetViewDataChanged(id,R.id.xlist);
-            if(Board.prefs(c).contains("token"+id))manager.notifyAppWidgetViewDataChanged(id,R.id.xpullList);
         }
     }
     @Override public void onReceive(Context c,Intent intent){

@@ -5,22 +5,16 @@
 <circle cx="128" cy="115" r="15" fill="#93ebcc"/>
 <circle cx="159" cy="84" r="11" fill="#ff6576"/>
 <text x="200" y="135" font-size="62" font-weight="700" fill="#f5f8fa">OrbitFeed</text>
-<text x="1130" y="126" font-size="32" font-weight="700" fill="#93ebcc">ANDROID   /   v1</text>
+<text x="1130" y="126" font-size="32" font-weight="700" fill="#93ebcc">ANDROID   /   v1.1</text>
 <text x="85" y="270" font-size="104" font-weight="700" fill="#f5f8fa">Your X feed, at a glance.</text>
 <text x="90" y="342" font-size="39" font-weight="400" fill="#b8c5cb">Follow public accounts and spot the posts that matter on your home screen.</text>
 <rect x="78" y="412" width="830" height="875" rx="56" fill="#131a20" stroke="#48565e" stroke-width="3"/>
 <rect x="116" y="450" width="125" height="72" rx="23" fill="#93ebcc" stroke="none" stroke-width="2"/>
 <text x="137" y="497" font-size="34" font-weight="700" fill="#0c1318">X  All</text>
-<rect x="255" y="450" width="69" height="72" rx="21" fill="#27353b" stroke="none" stroke-width="2"/>
-<text x="279" y="498" font-size="42" font-weight="700" fill="#f5f8fa">‹</text>
-<rect x="338" y="450" width="258" height="72" rx="21" fill="#27353b" stroke="none" stroke-width="2"/>
-<text x="365" y="498" font-size="32" font-weight="700" fill="#f5f8fa">Accounts · 2</text>
-<rect x="610" y="450" width="69" height="72" rx="21" fill="#27353b" stroke="none" stroke-width="2"/>
-<text x="634" y="498" font-size="42" font-weight="700" fill="#f5f8fa">›</text>
-<rect x="693" y="450" width="70" height="72" rx="21" fill="#27353b" stroke="none" stroke-width="2"/>
-<text x="717" y="498" font-size="42" font-weight="700" fill="#f5f8fa">+</text>
-<text x="787" y="478" font-size="28" font-weight="400" fill="#b8c5cb">12.05</text>
-<text x="787" y="513" font-size="28" font-weight="400" fill="#b8c5cb">10:42</text>
+<rect x="255" y="450" width="510" height="72" rx="21" fill="#27353b"/>
+<text x="510" y="498" text-anchor="middle" font-size="32" font-weight="700" fill="#93ebcc">Accounts ▾</text>
+<rect x="779" y="450" width="84" height="72" rx="21" fill="#27353b"/>
+<path d="M837 480 A17 17 0 1 0 837 493 M837 469 V481 H825" fill="none" stroke="#93ebcc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="118" y="552" width="745" height="364" rx="31" fill="#222c32" stroke="#41525a" stroke-width="2"/>
 <rect x="118" y="592" width="7" height="284" rx="3" fill="#93ebcc" stroke="none" stroke-width="2"/>
 <circle cx="186" cy="608" r="24" fill="#93ebcc"/>
@@ -148,6 +142,6 @@
 <text x="1089" y="1633" font-size="33" font-weight="700" fill="#93ebcc">03</text>
 <text x="1089" y="1698" font-size="40" font-weight="700" fill="#f5f8fa">Pin the widget</text>
 <text x="1089" y="1757" font-size="29" font-weight="400" fill="#b8c5cb">Tap Add to home screen.</text>
-<text x="1089" y="1797" font-size="29" font-weight="400" fill="#b8c5cb">Pull down slowly for 2s.</text>
+<text x="1089" y="1797" font-size="29" font-weight="400" fill="#b8c5cb">Tap ↻ to refresh.</text>
 <text x="88" y="1920" font-size="32" font-weight="700" fill="#93ebcc">Android 9+    /    Public RSS    /    No X login    /    Manual or scheduled refresh</text>
 </svg>

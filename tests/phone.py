@@ -18,7 +18,8 @@ def find(label):
             continue
         tree = ET.fromstring(dump.split(b"</hierarchy>")[0]+b"</hierarchy>")
         for node in tree.iter("node"):
-            if node.get("text")==label or node.get("content-desc")==label:
+            if node.get("text")==label or node.get("content-desc")==label or (
+                    label=="second author" and "@NASAWebb" in node.get("text","")):
                 x,y,r,b=map(int,re.findall(r"\d+",node.get("bounds")))
                 return (x+r)//2,(y+b)//2
     capture("unexpected")
@@ -36,13 +37,18 @@ for handle in ("NASA","NASAWebb"):
     adb("shell","input","text",handle)
     tap("Add author")
     find("@"+handle)
+if "mInputShown=true" in adb("shell","dumpsys","input_method").decode():
+    adb("shell","input","keyevent","KEYCODE_BACK")
+    time.sleep(1)
 tap("LOAD")
 time.sleep(14)
 tap("Accounts ▾")
 find("All accounts")
 capture("picker")
-# Names may be decorated by the network response. Choose the second account by row.
-adb("shell","input","keyevent","KEYCODE_DPAD_DOWN","KEYCODE_DPAD_DOWN","KEYCODE_ENTER")
-time.sleep(1)
+tap("second author")
 find("Accounts ▾")
 capture("feed")
+tap("Accounts ▾")
+tap("All accounts")
+find("Accounts ▾")
+capture("combined")

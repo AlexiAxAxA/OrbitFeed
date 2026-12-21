@@ -51,6 +51,7 @@ final class XAuthors {
         ScrollView scroll=new ScrollView(a);scroll.addView(form);
         dialog=new AlertDialog.Builder(a).setTitle("X accounts").setView(scroll).setNegativeButton("Cancel",null)
             .setPositiveButton(old==null?"Load":"Save",null).create();
+        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         render();dialog.show();
         dialog.getButton(-1).setOnClickListener(v->save());
     }

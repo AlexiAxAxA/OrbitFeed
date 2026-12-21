@@ -81,8 +81,8 @@ final class XFeed {
         XColors colors=new XColors(t);
         boolean all=t.count<=0||t.count>people.length;
         List<XSource.Post> posts=filtered(t);
-        rv.setTextViewText(R.id.xcurrent,all&&people.length>1?"Accounts · "+people.length:
-            XProfile.label(posts,people[all?0:t.count-1]));
+        rv.setTextViewText(R.id.xcurrent,(all&&people.length>1?"Accounts · "+people.length:
+            XProfile.label(posts,people[all?0:t.count-1]))+" ▾");
         rv.setTextViewText(R.id.xupdated,stamp(t));
         rv.setTextColor(R.id.xupdated,t.unit.isEmpty()?0xffc1cdd1:0xffff8c95);
         for(int v:new int[]{R.id.xall,R.id.xcurrent}){
@@ -152,9 +152,9 @@ final class XFeed {
             return result;
     }
     static void bindActions(Context c,Board.Tile t,RemoteViews rv,int id,int slot){
-        int[] controls={R.id.xall,R.id.xprev,R.id.xnext,R.id.xcurrent,R.id.xupdated};
-        int[] values={ALL,PREV,NEXT,NEXT,RELOAD};
-        String[] labels={"All accounts","Previous account","Next account","Next account",
+        int[] controls={R.id.xall,R.id.xprev,R.id.xnext,R.id.xupdated};
+        int[] values={ALL,PREV,NEXT,RELOAD};
+        String[] labels={"All accounts","Previous account","Next account",
             (t.stamp.isEmpty()?"":"Updated "+t.stamp+". ")+"Refresh feed"};
         for(int j=0;j<controls.length;j++){
             int v=controls[j];
@@ -163,6 +163,10 @@ final class XFeed {
             rv.setContentDescription(v,labels[j]);
             rv.setOnClickPendingIntent(v,PendingIntent.getBroadcast(c,Objects.hash(id,t.key,v),tap,BoardProvider.FLAGS));
         }
+        Intent picker=new Intent(c,Accounts.class).putExtra("slot",slot).putExtra("key",t.key)
+            .setData(Uri.parse("orbitfeed://accounts/"+id+"/"+t.key));
+        rv.setContentDescription(R.id.xcurrent,"Choose account");
+        rv.setOnClickPendingIntent(R.id.xcurrent,PendingIntent.getActivity(c,id,picker,BoardProvider.FLAGS));
         Intent edit=new Intent(c,Studio.class).putExtra("slot",slot);
         edit.putExtra("xsettings",t.key);
         rv.setContentDescription(R.id.xadd,"Add author");
@@ -255,7 +259,11 @@ final class XFeed {
         for(int n=0;n<=people.length;n++){
             int action=n;
             TextView chip;
-            if(n==0)chip=root.findViewById(R.id.xall);
+            if(n==0){
+                chip=root.findViewById(R.id.xall);
+                chip.setText("Accounts ▾");
+                chip.getLayoutParams().width=a.dp(82);
+            }
             else{
                 chip=new TextView(a);chip.setText(XProfile.label(profiles,people[n-1]));
                 chip.setSingleLine(true);chip.setEllipsize(android.text.TextUtils.TruncateAt.END);chip.setMaxWidth(a.dp(155));chip.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP,13);
@@ -268,7 +276,8 @@ final class XFeed {
             int accent=n==0?Studio.COLORS[0]:colors.get(people[n-1]);
             if(n==t.count)chip.setBackground(a.bg(accent));else chip.setBackgroundResource(R.drawable.xbutton);
             chip.setTextColor(n==t.count?Studio.BG:n==0?Studio.WHITE:accent);
-            chip.setOnClickListener(v->pick.accept(action));
+            if(n==0)chip.setOnClickListener(v->Accounts.dialog(a,t,pick).show());
+            else chip.setOnClickListener(v->pick.accept(action));
         }
         if(!a.live)return root;
         root.findViewById(R.id.xadd).setOnClickListener(v->configure(a,t));

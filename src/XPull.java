@@ -11,6 +11,9 @@ final class XPull extends FrameLayout {
     final Runnable reload;
     final String key;
     final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+    final NewLoader loader=new NewLoader();
+    final View body;
+    long started;
     final int slop,threshold,radius;
     float startX,startY,progress;
     boolean top,bottom,tracking,dragging;
@@ -20,6 +23,8 @@ final class XPull extends FrameLayout {
         super(a);
         posts=list;key=tileKey;reload=action;
         slop=ViewConfiguration.get(a).getScaledTouchSlop();threshold=a.dp(64);radius=a.dp(17);
+        body=list.getVisibility()==VISIBLE?list:content.findViewById(R.id.xempty);
+        started=android.os.SystemClock.uptimeMillis();
         addView(content,new LayoutParams(-1,-1));
         setClickable(true);
     }
@@ -29,7 +34,7 @@ final class XPull extends FrameLayout {
     @Override public boolean dispatchTouchEvent(MotionEvent e){
         int action=e.getActionMasked();
         if(action==MotionEvent.ACTION_DOWN){
-            startX=e.getX();startY=e.getY();progress=0;
+            started=android.os.SystemClock.uptimeMillis();startX=e.getX();startY=e.getY();progress=0;
             top=!posts.canScrollVertically(-1);
             bottom=posts.getCount()>0&&!posts.canScrollVertically(1);
             dragging=false;
@@ -67,23 +72,25 @@ final class XPull extends FrameLayout {
         return super.dispatchTouchEvent(e);
     }
     @Override protected void dispatchDraw(Canvas canvas){
-        super.dispatchDraw(canvas);
         boolean busy=XFeed.loading.contains(key);
-        if(!busy&&!dragging)return;
-        float p=busy?1:Math.min(1,progress);
+        float p=busy?1:dragging?Math.min(1,progress):0;
         int sign=busy?1:direction;
-        float edge=posts.getVisibility()==VISIBLE?posts.getTop():findViewById(R.id.xempty).getTop();
-        float base=sign>0?edge:getHeight()-getPaddingBottom();
-        float cx=getWidth()/2f,cy=base+sign*radius*(2.5f*p-1);
-        canvas.save();canvas.clipRect(0,edge,getWidth(),getHeight());
-        paint.setStyle(Paint.Style.FILL);paint.setColor(p>=1?Studio.COLORS[0]:0xff30393f);
-        canvas.drawCircle(cx,cy,radius,paint);
-        paint.setColor(p>=1?Studio.BG:Studio.WHITE);
-        paint.setStyle(Paint.Style.STROKE);paint.setStrokeCap(Paint.Cap.ROUND);paint.setStrokeWidth(radius*.13f);
-        float r=radius*.5f;
-        float start=busy?(android.os.SystemClock.uptimeMillis()%850)*360f/850:-90;
-        canvas.drawArc(cx-r,cy-r,cx+r,cy+r,start,busy?250:330*p,false,paint);
+        float offset=threshold*p;
+        // Keep the list below the author rail when revealing the bottom loader.
+        body.setClipBounds(sign<0&&offset>0?new Rect(0,(int)offset,body.getWidth(),body.getHeight()):null);
+        body.setTranslationY(sign*offset);
+        super.dispatchDraw(canvas);
+        if(p<=0)return;
+        float top=body.getTop(),bottom=body.getBottom();
+        float y=sign>0?top:bottom-offset;
+        canvas.save();
+        canvas.clipRect(body.getLeft(),y,body.getRight(),y+offset);
+        paint.setColor(0xff171c24);
+        canvas.drawRoundRect(body.getLeft(),y,body.getRight(),y+offset,radius,radius,paint);
+        boolean animate=android.animation.ValueAnimator.areAnimatorsEnabled();
+        loader.draw(canvas,getWidth()/2f,y+offset/2,Math.min(offset*.7f,radius*2.15f),
+            android.os.SystemClock.uptimeMillis()-started,animate);
         canvas.restore();
-        if(busy)postInvalidateOnAnimation();
+        if(animate)postInvalidateDelayed(33);
     }
 }

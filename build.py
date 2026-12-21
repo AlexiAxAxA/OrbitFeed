@@ -50,4 +50,4 @@ with TemporaryDirectory() as td:
     run(*signer, "verify", "--verbose", result)
     run(align, "-c", "4", result)
     Path("dist").mkdir(exist_ok=True)
-    shutil.copyfile(result, "dist/OrbitFeed-1.0.0.apk")
+    shutil.copyfile(result, "dist/OrbitFeed-1.1.0.apk")

@@ -18,7 +18,7 @@ def find(label):
             continue
         tree = ET.fromstring(dump.split(b"</hierarchy>")[0]+b"</hierarchy>")
         for node in tree.iter("node"):
-            if node.get("text")==label or node.get("content-desc")==label or (
+            if node.get("text")==label or node.get("content-desc")==label or node.get("resource-id")==label or (
                     label=="second author" and "@NASAWebb" in node.get("text","")):
                 x,y,r,b=map(int,re.findall(r"\d+",node.get("bounds")))
                 return (x+r)//2,(y+b)//2
@@ -52,3 +52,12 @@ tap("Accounts ▾")
 tap("All accounts")
 find("Accounts ▾")
 capture("combined")
+
+# Hold the drag long enough to inspect the loader before release.
+x,y=find("io.github.alexiaxaxa.orbitfeed:id/xlist")
+drag=subprocess.Popen(["adb","shell","input","swipe",str(x),str(y-95),str(x),str(y+90),"3000"])
+time.sleep(2.35)
+capture("pull")
+assert drag.wait()==0
+time.sleep(2)
+find("Accounts ▾")

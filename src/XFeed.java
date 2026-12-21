@@ -256,6 +256,18 @@ final class XFeed {
         rail.setHorizontalScrollBarEnabled(false);rail.setFillViewport(true);
         LinearLayout chips=new LinearLayout(a);rail.addView(chips,new FrameLayout.LayoutParams(-2,-1));
         header.addView(rail,1,new LinearLayout.LayoutParams(0,-1,1));
+        rail.addOnLayoutChangeListener((v,l,top,r,b,ol,ot,or,ob)->{
+            int available=r-l-a.dp(4);
+            if(available<=0||r-l==or-ol)return;
+            for(int i=0;i<chips.getChildCount();i++){
+                TextView label=(TextView)chips.getChildAt(i);
+                label.setMinWidth(Math.min(a.dp(88),available));
+                label.setMaxWidth(Math.min(a.dp(155),available));
+            }
+            if(t.count>0&&t.count<=chips.getChildCount()){
+                rail.post(()->rail.scrollTo(Math.max(0,chips.getChildAt(t.count-1).getLeft()-a.dp(2)),0));
+            }
+        });
         for(int n=0;n<=people.length;n++){
             int action=n;
             TextView chip;
@@ -271,7 +283,7 @@ final class XFeed {
                 chip.setPadding(a.dp(11),0,a.dp(11),0);chip.setSingleLine();chip.setMinWidth(a.dp(88));
                 LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-1,1);lp.setMargins(a.dp(2),0,a.dp(2),0);
                 chips.addView(chip,lp);
-                if(n==t.count)rail.post(()->rail.scrollTo(Math.max(0,chip.getLeft()-(rail.getWidth()-chip.getWidth())/2),0));
+
             }
             int accent=n==0?Studio.COLORS[0]:colors.get(people[n-1]);
             if(n==t.count)chip.setBackground(a.bg(accent));else chip.setBackgroundResource(R.drawable.xbutton);

@@ -174,6 +174,10 @@ final class XFeed {
     static void bindActions(Context c,Board.Tile t,RemoteViews rv,int id){
         action(c,t,rv,id,R.id.xall,ALL,"All accounts");
         if(t.target.contains(","))action(c,t,rv,id,R.id.xcurrent,MENU,"Choose account");
+        else{
+            rv.setContentDescription(R.id.xcurrent,null);
+            rv.setOnClickPendingIntent(R.id.xcurrent,null);
+        }
         action(c,t,rv,id,R.id.xempty,RELOAD,"Retry");
         action(c,t,rv,id,R.id.xrefresh,RELOAD,"Refresh posts");
     }

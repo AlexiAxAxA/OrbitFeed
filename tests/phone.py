@@ -150,7 +150,7 @@ except AssertionError:
 time.sleep(2)
 capture("single")
 tree=adb("exec-out","uiautomator","dump","/dev/tty")
-assert b":id/xcurrent" in tree and b":id/xall" not in tree and b"Choose account" not in tree
+assert b":id/xcurrent" in tree and b":id/xall" not in tree and b"Choose account" not in tree, tree[:4500]
 
 # Offline refresh in the disposable emulator must keep the last posts and clear the loader.
 assert b":id/xauthor" in tree

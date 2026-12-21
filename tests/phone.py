@@ -18,7 +18,7 @@ def find(label):
             continue
         tree = ET.fromstring(dump.split(b"</hierarchy>")[0]+b"</hierarchy>")
         for node in tree.iter("node"):
-            if (label=="confirm pin" and node.get("text","").lower() in ("add automatically","add to home screen","add","create widget") and node.get("package")!="io.github.alexiaxaxa.orbitfeed") or node.get("text")==label or node.get("content-desc")==label or node.get("resource-id")==label or (
+            if (label=="confirm pin" and node.get("clickable")=="true" and node.get("text","").lower() in ("add automatically","add to home screen","add","create widget") and node.get("package")!="io.github.alexiaxaxa.orbitfeed") or node.get("text")==label or node.get("content-desc")==label or node.get("resource-id")==label or (
                     label=="second author" and "Webb" in node.get("text","") and "@" not in node.get("text","")):
                 x,y,r,b=map(int,re.findall(r"\d+",node.get("bounds")))
                 return (x+r)//2,(y+b)//2

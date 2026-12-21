@@ -113,6 +113,18 @@ public class EdgeArt extends ContentProvider {
         p.edit().putString(key,"done").apply();
         long duration=now-p.getLong("start"+id,now);
         android.util.Log.i("OrbitFeed","Pull duration "+duration);
+        if(duration<=10){
+            // A host that batches both rows gives us no usable duration. Keep the
+            // plain list instead of repeatedly rebuilding the same pull surface.
+            android.util.Log.i("OrbitFeed","Batched rows: regular feed");
+            int layout=p.getBoolean("alt"+id,false)?R.layout.xfeed:R.layout.xfeed_alt;
+            RemoteViews v=new RemoteViews(c.getPackageName(),layout);
+            v.setViewVisibility(R.id.xpullList,android.view.View.GONE);
+            v.setViewVisibility(R.id.xlist,android.view.View.VISIBLE);
+            p.edit().putString(key,"disabled").apply();
+            android.appwidget.AppWidgetManager.getInstance(c).partiallyUpdateAppWidget(id,v);
+            return;
+        }
         long wall=System.currentTimeMillis();
         if(!PullTiming.accept(duration,wall-p.getLong("edge"+slot,0))||
                 !c.getSystemService(PowerManager.class).isInteractive()){

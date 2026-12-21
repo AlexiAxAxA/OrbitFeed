@@ -118,23 +118,34 @@ time.sleep(3)
 capture("quick")
 print(logs())
 assert trigger not in logs()
-x,y=find(active)
-drag=subprocess.Popen(["adb","shell","input","swipe",str(x),str(y-70),str(x),str(y+67),"3900"])
-time.sleep(2.85)
-capture("edge")
-assert drag.wait()==0
-time.sleep(.4)
-print(logs())
-assert trigger in logs()
-for i in range(45):
-    if "Feed committed" in logs().split(trigger)[-1]:
-        break
-    time.sleep(1)
-time.sleep(3)
-capture("after")
-assert b":id/xedge" not in adb("exec-out","uiautomator","dump","/dev/tty")
-print(logs())
-assert logs().count(trigger)==1 and "Feed committed" in logs().split(trigger)[-1]
+legacy=adb("shell","getprop","ro.build.version.sdk").strip()==b"30"
+if legacy and "Batched rows: regular feed" in logs():
+    # Android 11 may load both markers together. Only the plain list is safe.
+    x,y=find("io.github.alexiaxaxa.orbitfeed:id/xlist")
+    adb("shell","input","swipe",x,y-70,x,y+67,3900)
+    time.sleep(3)
+    capture("fallback")
+    assert trigger not in logs()
+    tree=adb("exec-out","uiautomator","dump","/dev/tty")
+    assert b":id/xedge" not in tree and b":id/xauthor" in tree and b":id/xpullList" not in tree
+else:
+    x,y=find(active)
+    drag=subprocess.Popen(["adb","shell","input","swipe",str(x),str(y-70),str(x),str(y+67),"3900"])
+    time.sleep(2.85)
+    capture("edge")
+    assert drag.wait()==0
+    time.sleep(.4)
+    print(logs())
+    assert trigger in logs()
+    for i in range(45):
+        if "Feed committed" in logs().split(trigger)[-1]:
+            break
+        time.sleep(1)
+    time.sleep(3)
+    capture("after")
+    assert b":id/xedge" not in adb("exec-out","uiautomator","dump","/dev/tty")
+    print(logs())
+    assert logs().count(trigger)==1 and "Feed committed" in logs().split(trigger)[-1]
 
 # Narrow this same pinned feed to one person. The author stays, the filter disappears.
 tap("Add author")

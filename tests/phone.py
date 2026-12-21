@@ -151,3 +151,24 @@ time.sleep(2)
 capture("single")
 tree=adb("exec-out","uiautomator","dump","/dev/tty")
 assert b":id/xcurrent" in tree and b":id/xall" not in tree and b"Choose account" not in tree
+
+# Offline refresh in the disposable emulator must keep the last posts and clear the loader.
+assert b":id/xauthor" in tree
+try:
+    adb("shell","svc","wifi","disable")
+    adb("shell","svc","data","disable")
+    time.sleep(2)
+    tap("Refresh posts")
+    for _ in range(31):
+        if logs().count(done)>=2:
+            break
+        time.sleep(1)
+    time.sleep(1)
+    capture("offline")
+    print(logs())
+    assert logs().count(trigger)==2 and logs().count(done)==2
+    tree=adb("exec-out","uiautomator","dump","/dev/tty")
+    assert b":id/xloading" not in tree and b":id/xauthor" in tree
+finally:
+    adb("shell","svc","data","enable")
+    adb("shell","svc","wifi","enable")

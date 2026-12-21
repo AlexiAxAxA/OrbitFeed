@@ -21,9 +21,10 @@ public class BoardProvider extends AppWidgetProvider {
             if(p.getInt("widget"+id,0)!=slot)continue;
             int layout=p.getBoolean("alt"+id,false)?R.layout.xfeed:R.layout.xfeed_alt;
             RemoteViews v=new RemoteViews(c.getPackageName(),layout);
-            if(show){
+            if(show&&p.getBoolean("menu"+id,false)){
                 p.edit().remove("menu"+id).apply();
-                v.setViewVisibility(R.id.xmenu,android.view.View.GONE);
+                render(c,id,slot);
+                continue;
             }
             v.setViewVisibility(R.id.xloading,show?android.view.View.VISIBLE:android.view.View.GONE);
             AppWidgetManager.getInstance(c).partiallyUpdateAppWidget(id,v);
@@ -38,7 +39,8 @@ public class BoardProvider extends AppWidgetProvider {
     static void finished(Context c,int slot){
         queue.execute(()->{
             Long token=pending.get(slot);
-            if(token==null)return;
+            // JobScheduler can resume the job in a fresh process without the in-memory token.
+            if(token==null){banner(c,slot,false);return;}
             long wait=Math.max(0,1000-(SystemClock.elapsedRealtime()-token));
             ui.postDelayed(()->queue.execute(()->clear(c,slot,token)),wait);
         });
@@ -102,9 +104,7 @@ public class BoardProvider extends AppWidgetProvider {
                             render(c,id,slot);continue;
                         }
                         if(region==XFeed.RELOAD){
-                            boolean closeMenu=p.getBoolean("menu"+id,false);
                             reload(c,slot,t);
-                            if(closeMenu)render(c,id,slot);
                         }else{
                             p.edit().remove("menu"+id).apply();
                             XFeed.choose(c,slot,t.key,region);refresh(c,slot);

@@ -47,7 +47,7 @@ public class XJob extends JobService {
         PersistableBundle bundle=new PersistableBundle();bundle.putString("key",key);bundle.putInt("slot",slot);
         JobScheduler system=c.getSystemService(JobScheduler.class);
         int id=10000+(key.hashCode()&0x3fffffff);
-        if(system.getPendingJob(id)!=null)return true;
+        if(system.getPendingJob(id)!=null)return false;
         return system.schedule(new JobInfo.Builder(id,new ComponentName(c,XJob.class)).setExtras(bundle)
             .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setMinimumLatency(0).setOverrideDeadline(1000).build())==JobScheduler.RESULT_SUCCESS;
     }

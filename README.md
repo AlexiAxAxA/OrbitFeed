@@ -2,19 +2,20 @@
 
 An Android and iPhone home screen widget for following public X accounts. Put up to six accounts in a feed and give each author a different list of keywords. Matching posts get a red outline, even in the combined timeline.
 
-**[Download the signed Android APK](https://github.com/AlexiAxAxA/OrbitFeed/releases/download/v1.1.0/OrbitFeed-1.1.0.apk)** · [Release notes and SHA-256](https://github.com/AlexiAxAxA/OrbitFeed/releases/latest) · [iPhone project](#iphone) · English
+**[Download the signed Android APK](https://github.com/AlexiAxAxA/OrbitFeed/releases/download/v1.2.0/OrbitFeed-1.2.0.apk)** · [Release notes and SHA-256](https://github.com/AlexiAxAxA/OrbitFeed/releases/latest) · [iPhone project](#iphone) · English
 
 ## Account picker and refresh
 
-Tap **Accounts ▾** to jump to one author or return to **All accounts**. Pull down in the app to reveal the animated gradient **new** strip. Release after the strip opens to request fresh posts. On the home screen use the timestamp on Android or the refresh arrow on iPhone.
+Tap **Accounts ▾** to jump to one author or return to **All accounts**. Pull down in the app to reveal the animated gradient **new** strip. Release after the strip opens to request fresh posts. On the Android home screen, tap **Accounts ▾** to open the picker inside the widget. Scroll past the last post to reveal **new**. On iPhone, use the refresh arrow.
 
 <p>
   <img src="docs/pull.png" height="420" alt="Android pull down gesture showing the gradient new loader">
   <img src="docs/accounts.png" height="420" alt="Android emulator showing the quick account selector">
+  <img src="docs/edge.png" height="420" alt="Android home screen widget scrolled to the new strip">
   <img src="docs/iphone.png" height="420" alt="iPhone simulator showing the animated new indicator and a WidgetKit layout with sample posts">
 </p>
 
-The Android emulator shows the account picker. The iPhone simulator shows an in-app preview of the widget with fictional posts.
+The Android 15 emulator shows the in-app gesture, inline widget picker and end of the widget feed. The iPhone simulator shows an in-app preview of the widget with fictional posts.
 
 ![OrbitFeed illustrated guide showing the author selector, media preview, red keyword outline and setup steps](docs/overview.svg)
 
@@ -48,9 +49,11 @@ Use **Feeds → New feed** to create separate widgets for different topics. To r
 | --- | --- | --- |
 | Switch accounts | Tap Accounts ▾ or the author name, or use ‹ and › | Open Accounts ▾ or swipe through names |
 | See the combined timeline | Tap All | Accounts ▾ → All accounts |
-| Refresh | Tap the date at the top right | Pull down until the **new** strip opens, then release. You can also pull up at the end or tap the date |
+| Refresh | Scroll to **new** at the end of the list | Pull down until the **new** strip opens, then release. You can also pull up at the end or tap the date |
 | View media | Tap a post to open the original | Swipe sideways on a multi-photo preview |
 | Edit accounts and words | Tap ＋ | Tap ＋ |
+
+On Android, the timestamp shows the last successful update. For feeds with six or more visible posts, loading the **new** row can start a refresh. This is experimental. Launchers may load rows early or reuse cached views. Automatic requests from this row are limited to one per feed every 30 seconds and suppressed for two seconds after rendering. Tap **new** if the list is short or your launcher does not trigger a refresh.
 
 Posts appear newest first. The reader keeps up to 16 posts per author and shows up to 750 characters per post. The widget limits image previews to keep updates small. Tap a post for the full text or video. Videos never autoplay in the widget.
 
@@ -81,7 +84,7 @@ python3 build.py
 
 On Windows PowerShell, set `$env:ANDROID_PLATFORM = "android-37.0"` if using that platform and run `python -X utf8 build.py`.
 
-The script compiles sources, runs the checks in [CoreTest](tests/CoreTest.java), packages the APK and verifies its signature. It generates a local signing identity in `.signing/` on first use. Keep this directory private and backed up. A local build has a different signature from the published release. Output is written to `dist/OrbitFeed-1.1.0.apk`.
+The script compiles sources, runs the checks in [CoreTest](tests/CoreTest.java), packages the APK and verifies its signature. It generates a local signing identity in `.signing/` on first use. Keep this directory private and backed up. A local build has a different signature from the published release. Output is written to `dist/OrbitFeed-1.2.0.apk`.
 
 ## Credits
 

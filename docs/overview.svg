@@ -5,7 +5,7 @@
 <circle cx="128" cy="115" r="15" fill="#93ebcc"/>
 <circle cx="159" cy="84" r="11" fill="#ff6576"/>
 <text x="200" y="135" font-size="62" font-weight="700" fill="#f5f8fa">OrbitFeed</text>
-<text x="1130" y="126" font-size="32" font-weight="700" fill="#93ebcc">ANDROID   /   v1.1.0</text>
+<text x="1130" y="126" font-size="32" font-weight="700" fill="#93ebcc">ANDROID   /   v1.2.0</text>
 <text x="85" y="270" font-size="104" font-weight="700" fill="#f5f8fa">Your X feed, at a glance.</text>
 <text x="90" y="342" font-size="39" font-weight="400" fill="#b8c5cb">Follow public accounts and spot the posts that matter on your home screen.</text>
 <rect x="78" y="412" width="830" height="875" rx="56" fill="#131a20" stroke="#48565e" stroke-width="3"/>
@@ -148,6 +148,6 @@
 <text x="1089" y="1633" font-size="33" font-weight="700" fill="#93ebcc">03</text>
 <text x="1089" y="1698" font-size="40" font-weight="700" fill="#f5f8fa">Pin the widget</text>
 <text x="1089" y="1757" font-size="29" font-weight="400" fill="#b8c5cb">Tap Add to home screen.</text>
-<text x="1089" y="1797" font-size="29" font-weight="400" fill="#b8c5cb">Tap the date to refresh.</text>
+<text x="1089" y="1797" font-size="29" font-weight="400" fill="#b8c5cb">Scroll to new to refresh.</text>
 <text x="88" y="1920" font-size="32" font-weight="700" fill="#93ebcc">Android 9+    /    Public RSS    /    No X login    /    Manual or scheduled refresh</text>
 </svg>

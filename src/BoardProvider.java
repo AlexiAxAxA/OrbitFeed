@@ -30,9 +30,19 @@ public class BoardProvider extends AppWidgetProvider {
             int w=manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,260);
             view=XFeed.widget(c,b.tiles.get(0),id,slot,w);
         }
-        Board.prefs(c).edit().putLong("draw"+id,System.currentTimeMillis()).apply();
+        long drawn=System.currentTimeMillis();
+        Board.prefs(c).edit().putLong("draw"+id,drawn).apply();
         manager.updateAppWidget(id,view);
         if(Build.VERSION.SDK_INT<31)manager.notifyAppWidgetViewDataChanged(id,R.id.xlist);
+        if(b.tiles.isEmpty())return;
+        // A newly inflated ListView ignores position requests until it has children.
+        // Reapply just the positioning command once the host has measured the list.
+        new Handler(Looper.getMainLooper()).postDelayed(()->queue.execute(()->{
+            if(Board.prefs(c).getLong("draw"+id,0)!=drawn)return;
+            RemoteViews position=new RemoteViews(c.getPackageName(),view.getLayoutId());
+            position.setScrollPosition(R.id.xlist,1);
+            manager.partiallyUpdateAppWidget(id,position);
+        }),Build.VERSION.SDK_INT<31?850:350);
     }
     @Override public void onReceive(Context c,Intent intent){
         String action=intent.getAction();

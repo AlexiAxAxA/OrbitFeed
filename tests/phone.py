@@ -28,7 +28,7 @@ def find(label):
 
 def tap(label):
     adb("shell","input","tap",*find(label))
-    time.sleep(.5)
+    time.sleep(.65)
 
 adb("shell","settings","put","global","animator_duration_scale","1")
 adb("install","dist/OrbitFeed-1.2.1.apk")
@@ -76,13 +76,16 @@ try:
 except AssertionError:
     adb("shell","input","swipe",290,540,30,540,300)
     find("Choose account")
+time.sleep(2)
 capture("widget")
 tap("Choose account")
 picker="io.github.alexiaxaxa.orbitfeed:id/xpick1"
 find(picker)
+time.sleep(1)
 capture("widget-picker")
 tap(picker)
 find("Choose account")
+time.sleep(1)
 capture("widget-selected")
 tap("All accounts")
 x,y=find("io.github.alexiaxaxa.orbitfeed:id/xlist")

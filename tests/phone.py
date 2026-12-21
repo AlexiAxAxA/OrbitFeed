@@ -24,6 +24,7 @@ def find(label):
                 return (x+r)//2,(y+b)//2
     capture("unexpected")
     print(dump.decode()[:16000])
+    print(adb("logcat","-d","-s","OrbitFeed:I","RemoteViews","*:S").decode()[-3000:])
     raise AssertionError(label)
 
 def tap(label):
@@ -31,7 +32,7 @@ def tap(label):
     time.sleep(.65)
 
 adb("shell","settings","put","global","animator_duration_scale","1")
-adb("install","dist/OrbitFeed-1.2.1.apk")
+adb("install","dist/OrbitFeed-1.apk")
 adb("shell","am","start","-W","-n","io.github.alexiaxaxa.orbitfeed/.Studio")
 time.sleep(2)
 tap("＋ Create a feed")
@@ -47,6 +48,11 @@ if "mInputShown=true" in adb("shell","dumpsys","input_method").decode():
     time.sleep(1)
 tap("LOAD")
 time.sleep(14)
+for _ in range(2):
+    if b"No recent data" not in adb("exec-out","uiautomator","dump","/dev/tty"):
+        break
+    tap("io.github.alexiaxaxa.orbitfeed:id/xupdated")
+    time.sleep(18)
 tap("Accounts ▾")
 find("All accounts")
 capture("picker")
@@ -60,11 +66,18 @@ capture("combined")
 
 # Hold the drag long enough to inspect the loader before release.
 x,y=find("io.github.alexiaxaxa.orbitfeed:id/xlist")
-drag=subprocess.Popen(["adb","shell","input","swipe",str(x),str(y-95),str(x),str(y+90),"3000"])
-time.sleep(2.35)
+adb("shell","input","swipe",x,y-95,x,y+90,290)
+time.sleep(.7)
+def released():
+    return adb("logcat","-d","-s","OrbitFeed:I","*:S").count(b"Pull released")
+assert released()==0
+drag=subprocess.Popen(["adb","shell","input","swipe",str(x),str(y-95),str(x),str(y+90),"4900"])
+time.sleep(4.05)
+assert released()==0
 capture("pull")
 assert drag.wait()==0
 time.sleep(2)
+assert released()==1
 find("Accounts ▾")
 
 adb("shell","input","swipe",12,530,12,120,350)
@@ -91,24 +104,27 @@ find("Choose account")
 time.sleep(1)
 capture("widget-selected")
 tap("All accounts")
-x,y=find("io.github.alexiaxaxa.orbitfeed:id/xlist")
+capture("switched")
 def logs():
     return adb("logcat","-d","-s","OrbitFeed:I","*:S").decode()
-trigger="Pull row requested a refresh"
-time.sleep(2)
+trigger="Slow pull requested a refresh"
+time.sleep(3)
+capture("before")
+active="io.github.alexiaxaxa.orbitfeed:id/xpullList"
+x,y=find(active)
+assert trigger not in logs()
+adb("shell","input","swipe",x,y-80,x,y+85,330)
+time.sleep(3)
+capture("quick")
 print(logs())
 assert trigger not in logs()
-capture("before")
-find("io.github.alexiaxaxa.orbitfeed:id/xauthor")
-adb("shell","input","swipe",x,y-80,x,y+85,330)
+x,y=find(active)
+drag=subprocess.Popen(["adb","shell","input","swipe",str(x),str(y-70),str(x),str(y+67),"3900"])
+time.sleep(2.85)
 capture("edge")
-time.sleep(.25)
-capture("motion")
-time.sleep(.32)
-capture("letters")
+assert drag.wait()==0
+time.sleep(.4)
 print(logs())
-if trigger not in logs():
-    print(adb("logcat","-d","-s","RemoteViews","AppWidgetHostView","OrbitFeed","*:S").decode()[-5000:])
 assert trigger in logs()
 for i in range(45):
     if "Feed committed" in logs().split(trigger)[-1]:
@@ -116,6 +132,7 @@ for i in range(45):
     time.sleep(1)
 time.sleep(3)
 capture("after")
+assert b":id/xedge" not in adb("exec-out","uiautomator","dump","/dev/tty")
 print(logs())
 assert logs().count(trigger)==1 and "Feed committed" in logs().split(trigger)[-1]
 

@@ -29,4 +29,5 @@
  </LinearLayout>
  <TextView android:id="@+id/xstripe" android:layout_width="3dp" android:layout_height="match_parent"
     android:layout_marginVertical="13dp" android:importantForAccessibility="no"/>
+ <ImageView android:id="@+id/xready" android:layout_width="1dp" android:layout_height="1dp" android:importantForAccessibility="no"/>
 </FrameLayout>

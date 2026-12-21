@@ -43,14 +43,13 @@ public class XJob extends JobService {
             .setPeriodic(ms).setPersisted(true).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
             .setRequiresBatteryNotLow(true).setBackoffCriteria(900000L,JobInfo.BACKOFF_POLICY_EXPONENTIAL).build());
     }
-    static void now(Context c,int slot,String key){enqueue(c,slot,key,0);}
-    static void enqueue(Context c,int slot,String key,int delay){
+    static void now(Context c,int slot,String key){
         PersistableBundle bundle=new PersistableBundle();bundle.putString("key",key);bundle.putInt("slot",slot);
         JobScheduler system=c.getSystemService(JobScheduler.class);
         int id=10000+(key.hashCode()&0x3fffffff);
         if(system.getPendingJob(id)!=null)return;
         system.schedule(new JobInfo.Builder(id,new ComponentName(c,XJob.class)).setExtras(bundle)
-            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setMinimumLatency(delay).setOverrideDeadline(delay+1000).build());
+            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setMinimumLatency(0).setOverrideDeadline(1000).build());
     }
     @Override public boolean onStartJob(JobParameters args){
         int job=args.getJobId();

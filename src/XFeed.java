@@ -18,7 +18,7 @@ final class XFeed {
     static final Set<String> loading=Collections.synchronizedSet(new HashSet<>());
     static String status(Board.Tile t){
         if(loading.contains(t.key))return "Loading posts…";
-        String hint="Pull down on the newest post to refresh.";
+        String hint="Pull down on the newest post, hold for 2 seconds, then release.";
         return t.unit.isEmpty()?hint:t.unit+"\n"+hint;
     }
     static void configure(Studio a,Board.Tile old){new XAuthors(a,old);}
@@ -76,7 +76,7 @@ final class XFeed {
     static RemoteViews widget(Context c,Board.Tile t,int id,int slot,int width){
         String pkg=c.getPackageName();
         int listId=R.id.xlist;
-        // Reinflate the top-level list on refresh, including when the pull row was visible.
+        // Reinflate so a new feed always starts with its newest post.
         boolean alternate=Board.prefs(c).getBoolean("alt"+id,false);
         Board.prefs(c).edit().putBoolean("alt"+id,!alternate).apply();
         RemoteViews rv=new RemoteViews(pkg,alternate?R.layout.xfeed_alt:R.layout.xfeed);
@@ -100,7 +100,7 @@ final class XFeed {
         }
         for(int arrow:new int[]{R.id.xprev,R.id.xnext})
             rv.setViewVisibility(arrow,people.length==1||width<314?View.GONE:View.VISIBLE);
-        rv.setViewVisibility(listId,posts.isEmpty()?View.GONE:View.VISIBLE);
+        rv.setViewVisibility(R.id.lists,posts.isEmpty()?View.GONE:View.VISIBLE);
         rv.setViewVisibility(R.id.xempty,!menu&&posts.isEmpty()?View.VISIBLE:View.GONE);
         rv.setTextViewText(R.id.xempty,empty(t)+" · Tap to retry");
         rv.setViewVisibility(R.id.xmenu,menu?View.VISIBLE:View.GONE);
@@ -109,26 +109,44 @@ final class XFeed {
         if(!posts.isEmpty()){
             Intent open=new Intent(c,XPost.class).setData(Uri.parse("orbitfeed://posts/"+id+"/"+t.key))
                 .putExtra("slot",slot).putExtra("key",t.key);
-            rv.setPendingIntentTemplate(listId,PendingIntent.getActivity(c,id,open,
-                PendingIntent.FLAG_UPDATE_CURRENT|(android.os.Build.VERSION.SDK_INT>=31?PendingIntent.FLAG_MUTABLE:0)));
+            PendingIntent openPost=PendingIntent.getActivity(c,id,open,
+                PendingIntent.FLAG_UPDATE_CURRENT|(android.os.Build.VERSION.SDK_INT>=31?PendingIntent.FLAG_MUTABLE:0));
+            rv.setPendingIntentTemplate(listId,openPost);
             if(android.os.Build.VERSION.SDK_INT>=31){
-                Modern.bind(rv,rows(c,t,posts,id));
+                List<RemoteViews> plain=rows(c,t,posts);
+                Modern.bind(rv,listId,plain,1);
+                if(!menu&&posts.size()>=4&&EdgeArt.prepare(c,id)){
+                    List<RemoteViews> pull=new ArrayList<>(plain);
+                    RemoteViews first=rows(c,t,posts.subList(0,1)).get(0);
+                    EdgeArt.bind(c,id,first,R.id.xready,"ready");
+                    pull.set(0,first);
+                    RemoteViews begin=new RemoteViews(pkg,R.layout.xpull);
+                    RemoteViews finish=new RemoteViews(pkg,R.layout.xfinish);
+                    EdgeArt.bind(c,id,begin,R.id.xmark,"start");
+                    EdgeArt.bind(c,id,finish,R.id.xmark,"finish");
+                    pull.add(0,new RemoteViews(pkg,R.layout.xgap));
+                    pull.add(0,begin);
+                    pull.add(0,finish);
+                    rv.setViewVisibility(R.id.xpullList,View.INVISIBLE);
+                    rv.setPendingIntentTemplate(R.id.xpullList,openPost);
+                    Modern.bind(rv,R.id.xpullList,pull,4);
+                }
             }else{
-                Intent data=new Intent(c,LegacyRows.class).setData(Uri.parse("orbitfeed://list/"+id+"/"+slot)).putExtra("slot",slot).putExtra("widget",id);
+                Intent data=new Intent(c,LegacyRows.class).setData(Uri.parse("orbitfeed://list/"+id+"/"+slot)).putExtra("slot",slot);
                 rv.setRemoteAdapter(listId,data);
             }
-            rv.setScrollPosition(listId,2);
+            rv.setScrollPosition(listId,0);
         }
         return rv;
     }
     static class Modern {
-        static void bind(RemoteViews rv,List<RemoteViews> data){
-            RemoteViews.RemoteCollectionItems.Builder builder=new RemoteViews.RemoteCollectionItems.Builder().setViewTypeCount(3);
+        static void bind(RemoteViews rv,int list,List<RemoteViews> data,int types){
+            RemoteViews.RemoteCollectionItems.Builder builder=new RemoteViews.RemoteCollectionItems.Builder().setViewTypeCount(types);
             for(int i=0;i<data.size();i++)builder.addItem(i,data.get(i));
-            rv.setRemoteAdapter(R.id.xlist,builder.build());
+            rv.setRemoteAdapter(list,builder.build());
         }
     }
-    static List<RemoteViews> rows(Context c,Board.Tile t,List<XSource.Post> posts,int id){
+    static List<RemoteViews> rows(Context c,Board.Tile t,List<XSource.Post> posts){
             List<RemoteViews> result=new ArrayList<>();
             String pkg=c.getPackageName();
             int[] covers={6};
@@ -147,14 +165,6 @@ final class XFeed {
                 row.setOnClickFillInIntent(R.id.xitem,new Intent().putExtra("post",p.id));
                 result.add(row);
             }
-            RemoteViews pull=new RemoteViews(pkg,R.layout.xpull);
-            boolean auto=id>0&&EdgeArt.bind(c,id,pull);
-            pull.setTextViewText(R.id.xwhen,(auto?"Last update  ":"Tap to refresh  ·  ")+t.stamp);
-            pull.setOnClickFillInIntent(R.id.xedge,new Intent().putExtra("refresh",true));
-            // Android leaves a fading-edge preview above a smooth-scroll target.
-            // Keep the trigger outside that preview until the user pulls down.
-            result.add(0,new RemoteViews(pkg,R.layout.xgap));
-            result.add(0,pull);
             return result;
     }
     static void action(Context c,Board.Tile t,RemoteViews rv,int id,int v,int region,String label){
@@ -235,14 +245,12 @@ final class XFeed {
     static View local(Studio a,Board.Tile t,FrameLayout box,int width){
         View root=a.getLayoutInflater().inflate(R.layout.xfeed,box,false);
         ListView list=root.findViewById(R.id.xlist);
-        list.setStackFromBottom(false);
-        ((ViewGroup.MarginLayoutParams)list.getLayoutParams()).topMargin=a.dp(10);
         XColors colors=new XColors(t);
         List<XSource.Post> posts=filtered(t);bindRows(a,list,colors,posts,new XRules(t));
         List<XSource.Post> profiles=t.count==0?posts:XSource.decode(t.path);
         TextView message=root.findViewById(R.id.xempty);
         message.setText(empty(t));message.setVisibility(posts.isEmpty()?View.VISIBLE:View.GONE);
-        list.setVisibility(posts.isEmpty()?View.GONE:View.VISIBLE);
+        root.findViewById(R.id.lists).setVisibility(posts.isEmpty()?View.GONE:View.VISIBLE);
         TextView updated=root.findViewById(R.id.xupdated);
         updated.setText(stamp(t));
         if(!t.unit.isEmpty())updated.setTextColor(0xffff8c95);

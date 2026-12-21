@@ -21,6 +21,7 @@ public class BoardProvider extends AppWidgetProvider {
     }
     static void render(Context c,int id,int slot){
         AppWidgetManager manager=AppWidgetManager.getInstance(c);
+        EdgeArt.reset(c,id);
         Board b=Board.read(c,slot);
         RemoteViews view;
         if(b.tiles.isEmpty()){
@@ -30,30 +31,9 @@ public class BoardProvider extends AppWidgetProvider {
             int w=manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,260);
             view=XFeed.widget(c,b.tiles.get(0),id,slot,w);
         }
-        long drawn=System.currentTimeMillis();
-        Board.prefs(c).edit().putLong("draw"+id,drawn).apply();
         manager.updateAppWidget(id,view);
+        EdgeArt.position(c,id,view.getLayoutId());
         if(Build.VERSION.SDK_INT<31)manager.notifyAppWidgetViewDataChanged(id,R.id.xlist);
-        if(b.tiles.isEmpty())return;
-        // A newly inflated ListView ignores position requests until it has children.
-        // Reapply just the positioning command once the host has measured the list.
-        position(c,id,drawn,view.getLayoutId(),Build.VERSION.SDK_INT<31?850:350);
-    }
-    static void position(Context c,int id,long drawn,int layout,int delay){
-        new Handler(Looper.getMainLooper()).postDelayed(()->queue.execute(()->{
-            if(Board.prefs(c).getLong("draw"+id,0)!=drawn)return;
-            RemoteViews position=new RemoteViews(c.getPackageName(),layout);
-            position.setScrollPosition(R.id.xlist,2);
-            AppWidgetManager.getInstance(c).partiallyUpdateAppWidget(id,position);
-        }),delay);
-    }
-    static void returnToFeed(Context c,int slot){
-        // Some launchers postpone layout while the editor covers the home screen.
-        SharedPreferences p=Board.prefs(c);
-        for(int id:ids(c))if(p.getInt("widget"+id,0)==slot){
-            int layout=p.getBoolean("alt"+id,false)?R.layout.xfeed:R.layout.xfeed_alt;
-            position(c,id,p.getLong("draw"+id,0),layout,550);
-        }
     }
     @Override public void onReceive(Context c,Intent intent){
         String action=intent.getAction();
@@ -92,8 +72,8 @@ public class BoardProvider extends AppWidgetProvider {
     }
     @Override public void onDeleted(Context c,int[] ids){
         for(int id:ids){
-            c.revokeUriPermission(EdgeArt.uri(id),Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            Board.prefs(c).edit().remove("menu"+id).remove("alt"+id).remove("draw"+id).remove("widget"+id).apply();
+            EdgeArt.reset(c,id);
+            Board.prefs(c).edit().remove("menu"+id).remove("alt"+id).remove("widget"+id).apply();
         }
         XJob.schedule(c);
     }

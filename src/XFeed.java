@@ -76,7 +76,10 @@ final class XFeed {
     static RemoteViews widget(Context c,Board.Tile t,int id,int slot,int width){
         String pkg=c.getPackageName();
         int listId=R.id.xlist;
-        RemoteViews rv=new RemoteViews(pkg,R.layout.xfeed);
+        // Reinflate the top-level list on refresh, including when the pull row was visible.
+        boolean alternate=Board.prefs(c).getBoolean("alt"+id,false);
+        Board.prefs(c).edit().putBoolean("alt"+id,!alternate).apply();
+        RemoteViews rv=new RemoteViews(pkg,alternate?R.layout.xfeed_alt:R.layout.xfeed);
         String[] people=t.target.split(",");
         XColors colors=new XColors(t);
         boolean all=t.count<=0||t.count>people.length;

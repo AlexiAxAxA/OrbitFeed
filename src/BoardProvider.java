@@ -28,11 +28,7 @@ public class BoardProvider extends AppWidgetProvider {
             view.setOnClickPendingIntent(R.id.start,PendingIntent.getActivity(c,id,new Intent(c,Studio.class),FLAGS));
         }else{
             int w=manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,260);
-            // A fresh bottom-stacked list can position the newest post above the fold,
-            // leaving the pull row just outside the viewport after each refresh.
-            view=new RemoteViews(c.getPackageName(),R.layout.widget_shell);
-            view.removeAllViews(R.id.shell);
-            view.addView(R.id.shell,XFeed.widget(c,b.tiles.get(0),id,slot,w));
+            view=XFeed.widget(c,b.tiles.get(0),id,slot,w);
         }
         Board.prefs(c).edit().putLong("draw"+id,System.currentTimeMillis()).apply();
         manager.updateAppWidget(id,view);
@@ -76,7 +72,7 @@ public class BoardProvider extends AppWidgetProvider {
     @Override public void onDeleted(Context c,int[] ids){
         for(int id:ids){
             c.revokeUriPermission(EdgeArt.uri(id),Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            Board.prefs(c).edit().remove("menu"+id).remove("draw"+id).remove("widget"+id).apply();
+            Board.prefs(c).edit().remove("menu"+id).remove("alt"+id).remove("draw"+id).remove("widget"+id).apply();
         }
         XJob.schedule(c);
     }

@@ -93,12 +93,15 @@ time.sleep(2)
 print(logs())
 assert trigger not in logs()
 capture("before")
-adb("shell","input","swipe",x,y-80,x,y+85,540)
+find("io.github.alexiaxaxa.orbitfeed:id/xauthor")
+adb("shell","input","swipe",x,y-80,x,y+85,330)
 capture("edge")
 time.sleep(.30)
 capture("motion")
 time.sleep(.4)
 print(logs())
+if trigger not in logs():
+    print(adb("logcat","-d","-s","RemoteViews","AppWidgetHostView","OrbitFeed","*:S").decode()[-5000:])
 assert trigger in logs()
 for i in range(45):
     if "Feed committed" in logs().split(trigger)[-1]:

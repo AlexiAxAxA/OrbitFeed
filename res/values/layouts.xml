@@ -1,0 +1,3 @@
+<resources>
+ <item type="layout" name="xfeed_alt">@layout/xfeed</item>
+</resources>

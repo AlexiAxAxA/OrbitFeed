@@ -18,7 +18,7 @@ final class XFeed {
     static final Set<String> loading=Collections.synchronizedSet(new HashSet<>());
     static String status(Board.Tile t){
         if(loading.contains(t.key))return "Loading posts…";
-        String hint="Pull down at the top or up at the end to refresh.";
+        String hint="Pull down on the newest post to refresh.";
         return t.unit.isEmpty()?hint:t.unit+"\n"+hint;
     }
     static void configure(Studio a,Board.Tile old){new XAuthors(a,old);}
@@ -228,6 +228,7 @@ final class XFeed {
     static View local(Studio a,Board.Tile t,FrameLayout box,int width){
         View root=a.getLayoutInflater().inflate(R.layout.xfeed,box,false);
         ListView list=root.findViewById(R.id.xlist);
+        list.setStackFromBottom(false);
         XColors colors=new XColors(t);
         List<XSource.Post> posts=filtered(t);bindRows(a,list,colors,posts,new XRules(t));
         List<XSource.Post> profiles=t.count==0?posts:XSource.decode(t.path);

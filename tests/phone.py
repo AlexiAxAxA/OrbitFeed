@@ -78,9 +78,10 @@ except AssertionError:
     find("Choose account")
 capture("widget")
 tap("Choose account")
-find("second author")
+picker="io.github.alexiaxaxa.orbitfeed:id/xpick1"
+find(picker)
 capture("widget-picker")
-tap("second author")
+tap(picker)
 find("Choose account")
 capture("widget-selected")
 tap("All accounts")
@@ -107,3 +108,15 @@ time.sleep(3)
 capture("after")
 print(logs())
 assert logs().count(trigger)==1 and "Feed committed" in logs().split(trigger)[-1]
+
+# Narrow this same pinned feed to one person. The author stays, the filter disappears.
+tap("Add author")
+tap("Remove @NASAWebb")
+tap("SAVE")
+time.sleep(2)
+adb("shell","input","keyevent","KEYCODE_HOME")
+time.sleep(3)
+find("io.github.alexiaxaxa.orbitfeed:id/xcurrent")
+capture("single")
+tree=adb("exec-out","uiautomator","dump","/dev/tty")
+assert b":id/xcurrent" in tree and b":id/xall" not in tree and b"Choose account" not in tree

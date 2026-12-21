@@ -16,8 +16,7 @@ final class XPull extends FrameLayout {
     long started;
     final int slop,threshold,radius;
     float startX,startY,progress;
-    boolean top,bottom,tracking,dragging;
-    int direction;
+    boolean tracking,dragging;
 
     XPull(Studio a,View content,ListView list,String tileKey,Runnable action){
         super(a);
@@ -35,10 +34,8 @@ final class XPull extends FrameLayout {
         int action=e.getActionMasked();
         if(action==MotionEvent.ACTION_DOWN){
             started=android.os.SystemClock.uptimeMillis();startX=e.getX();startY=e.getY();progress=0;
-            top=!posts.canScrollVertically(-1);
-            bottom=posts.getCount()>0&&!posts.canScrollVertically(1);
             dragging=false;
-            tracking=(top||bottom)&&!XFeed.loading.contains(key);
+            tracking=!posts.canScrollVertically(-1)&&!XFeed.loading.contains(key);
             boolean handled=super.dispatchTouchEvent(e);
             if(tracking)lockParent(true);
             return handled;
@@ -48,21 +45,21 @@ final class XPull extends FrameLayout {
         if(action==MotionEvent.ACTION_MOVE&&tracking){
             float dx=Math.abs(e.getX()-startX);
             if(!dragging&&Math.max(dx,Math.abs(dy))>slop){
-                if(Math.abs(dy)<=dx||(dy>0?!top:!bottom)){
+                if(Math.abs(dy)<=dx||dy<=0){
                     tracking=false;
                 }else{
                     MotionEvent cancel=MotionEvent.obtain(e);
                     cancel.setAction(MotionEvent.ACTION_CANCEL);
                     super.dispatchTouchEvent(cancel);cancel.recycle();
-                    lockParent(true);direction=dy>0?1:-1;dragging=true;
+                    lockParent(true);dragging=true;
                 }
             }
-            if(dragging){progress=Math.max(0,dy*direction/threshold);invalidate();}
+            if(dragging){progress=Math.max(0,dy/threshold);invalidate();}
         }
         boolean end=action==MotionEvent.ACTION_CANCEL||action==MotionEvent.ACTION_UP;
         if(dragging){
             if(end){
-                boolean fire=tracking&&action==MotionEvent.ACTION_UP&&dy*direction>=threshold;
+                boolean fire=tracking&&action==MotionEvent.ACTION_UP&&dy>=threshold;
                 tracking=dragging=false;progress=0;lockParent(false);invalidate();
                 if(fire)reload.run();
             }
@@ -74,15 +71,11 @@ final class XPull extends FrameLayout {
     @Override protected void dispatchDraw(Canvas canvas){
         boolean busy=XFeed.loading.contains(key);
         float p=busy?1:dragging?Math.min(1,progress):0;
-        int sign=busy?1:direction;
         float offset=threshold*p;
-        // Keep the list below the author rail when revealing the bottom loader.
-        body.setClipBounds(sign<0&&offset>0?new Rect(0,(int)offset,body.getWidth(),body.getHeight()):null);
-        body.setTranslationY(sign*offset);
+        body.setTranslationY(offset);
         super.dispatchDraw(canvas);
         if(p<=0)return;
-        float top=body.getTop(),bottom=body.getBottom();
-        float y=sign>0?top:bottom-offset;
+        float y=body.getTop();
         canvas.save();
         canvas.clipRect(body.getLeft(),y,body.getRight(),y+offset);
         paint.setColor(0xff171c24);

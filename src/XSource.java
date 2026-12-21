@@ -183,6 +183,7 @@ final class XSource {
             t.unit=errors.isEmpty()?"":"No recent data for "+String.join(", ",errors);
             if(!posts.isEmpty())t.stamp=LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM HH:mm"));
             b.save(c,slot);
+            android.util.Log.i("OrbitFeed",posts.isEmpty()?"Feed unavailable":"Feed committed");
         }
         BoardProvider.refresh(c,slot);
     }

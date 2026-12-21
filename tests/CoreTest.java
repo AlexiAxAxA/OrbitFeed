@@ -24,6 +24,10 @@ public class CoreTest {
         String[] labels=Accounts.labels(t.target.split(","),Collections.singletonList(
             new XSource.Post("sky","98","test",100,Collections.emptyList(),profile)));
         check(Arrays.equals(labels,new String[]{"All accounts","Night Sky  ·  @sky","@Moon"}));
+        check(!EdgeArt.eligible(0,60000,12));
+        check(!EdgeArt.eligible(4000,5000,10));
+        check(!EdgeArt.eligible(5000,60000,3));
+        check(EdgeArt.eligible(5000,60000,10));
         XColors colors=new XColors(t);
         check(colors.get("sky")!=colors.get("Moon"));
         check(colors.get("Sky")==colors.get("sky"));

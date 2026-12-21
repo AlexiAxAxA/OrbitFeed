@@ -18,18 +18,19 @@ def find(label):
             continue
         tree = ET.fromstring(dump.split(b"</hierarchy>")[0]+b"</hierarchy>")
         for node in tree.iter("node"):
-            if node.get("text")==label or node.get("content-desc")==label or node.get("resource-id")==label or (
+            if (label=="confirm pin" and node.get("text","").lower() in ("add automatically","add to home screen","add","create widget") and node.get("package")!="io.github.alexiaxaxa.orbitfeed") or node.get("text")==label or node.get("content-desc")==label or node.get("resource-id")==label or (
                     label=="second author" and "@NASAWebb" in node.get("text","")):
                 x,y,r,b=map(int,re.findall(r"\d+",node.get("bounds")))
                 return (x+r)//2,(y+b)//2
     capture("unexpected")
+    print(dump.decode()[:16000])
     raise AssertionError(label)
 
 def tap(label):
     adb("shell","input","tap",*find(label))
     time.sleep(.5)
 
-adb("install","dist/OrbitFeed-1.1.0.apk")
+adb("install","dist/OrbitFeed-1.2.0.apk")
 adb("shell","am","start","-W","-n","io.github.alexiaxaxa.orbitfeed/.Studio")
 tap("＋ Create a feed")
 for handle in ("NASA","NASAWebb"):
@@ -61,3 +62,47 @@ capture("pull")
 assert drag.wait()==0
 time.sleep(2)
 find("Accounts ▾")
+
+adb("shell","input","swipe",12,530,12,120,350)
+tap("Add to home screen")
+capture("pin")
+tap("confirm pin")
+time.sleep(2)
+adb("shell","input","keyevent","KEYCODE_HOME")
+time.sleep(2)
+try:
+    find("Choose account")
+except AssertionError:
+    adb("shell","input","swipe",290,540,30,540,300)
+    find("Choose account")
+capture("widget")
+tap("Choose account")
+find("Show @NASAWebb")
+capture("widget-picker")
+tap("Show @NASAWebb")
+find("Choose account")
+capture("widget-selected")
+tap("All accounts")
+x,y=find("io.github.alexiaxaxa.orbitfeed:id/xlist")
+def logs():
+    return adb("logcat","-d","-s","OrbitFeed:I","*:S").decode()
+trigger="End row requested a refresh"
+time.sleep(2)
+print(logs())
+assert trigger not in logs()
+for i in range(24):
+    adb("shell","input","swipe",x,y+65,x,y-65,105)
+    time.sleep(.45)
+    if trigger in logs():
+        break
+capture("edge")
+print(logs())
+assert trigger in logs()
+for i in range(45):
+    if "Feed committed" in logs().split(trigger)[-1]:
+        break
+    time.sleep(1)
+time.sleep(3)
+capture("after")
+print(logs())
+assert logs().count(trigger)==1 and "Feed committed" in logs().split(trigger)[-1]

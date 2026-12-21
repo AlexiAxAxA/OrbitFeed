@@ -30,6 +30,7 @@ public class BoardProvider extends AppWidgetProvider {
             int w=manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,260);
             view=XFeed.widget(c,b.tiles.get(0),id,slot,w);
         }
+        Board.prefs(c).edit().putLong("draw"+id,System.currentTimeMillis()).apply();
         manager.updateAppWidget(id,view);
         if(Build.VERSION.SDK_INT<31)manager.notifyAppWidgetViewDataChanged(id,R.id.xlist);
     }
@@ -52,6 +53,11 @@ public class BoardProvider extends AppWidgetProvider {
                         Board.Tile t=Board.read(c,slot).find(intent.getStringExtra("key"));
                         if(t==null)continue;
                         int region=intent.getIntExtra("region",-1);
+                        if(region==XFeed.MENU){
+                            p.edit().putBoolean("menu"+id,!p.getBoolean("menu"+id,false)).apply();
+                            render(c,id,slot);continue;
+                        }
+                        p.edit().remove("menu"+id).apply();
                         if(region==XFeed.RELOAD)XJob.now(c,slot,t.key);
                         else{XFeed.choose(c,slot,t.key,region);refresh(c,slot);}
                     }else{
@@ -64,7 +70,10 @@ public class BoardProvider extends AppWidgetProvider {
         });
     }
     @Override public void onDeleted(Context c,int[] ids){
-        for(int id:ids)Board.prefs(c).edit().remove("widget"+id).apply();
+        for(int id:ids){
+            c.revokeUriPermission(EdgeArt.uri(id),Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Board.prefs(c).edit().remove("menu"+id).remove("draw"+id).remove("widget"+id).apply();
+        }
         XJob.schedule(c);
     }
 }

@@ -5,7 +5,7 @@ import android.os.Bundle;
 import java.util.*;
 import java.util.function.IntConsumer;
 
-public class Accounts extends Activity {
+final class Accounts {
     static String[] labels(String[] people,List<XSource.Post> profiles){
         String[] result=new String[people.length+1];
         result[0]="All accounts";
@@ -19,17 +19,5 @@ public class Accounts extends Activity {
         String[] items=labels(t.target.split(","),XSource.decode(t.path));
         return new AlertDialog.Builder(a).setTitle("Accounts")
             .setSingleChoiceItems(items,t.count,(d,i)->{d.dismiss();select.accept(i);}).create();
-    }
-    @Override public void onCreate(Bundle state){
-        super.onCreate(state);
-        int slot=getIntent().getIntExtra("slot",-1);
-        Board.Tile t=Board.read(this,slot).find(getIntent().getStringExtra("key"));
-        if(t==null){finish();return;}
-        AlertDialog picker=dialog(this,t,index->{
-            XFeed.choose(this,slot,t.key,index);
-            BoardProvider.refresh(this,slot);
-        });
-        picker.setOnDismissListener(d->finish());
-        picker.show();
     }
 }

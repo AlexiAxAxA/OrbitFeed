@@ -1,0 +1,11 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+ android:id="@+id/xedge" android:layout_width="match_parent" android:layout_height="76dp"
+ android:orientation="vertical" android:gravity="center" android:background="@drawable/xbutton"
+ android:contentDescription="Check for new posts">
+ <ImageView android:id="@+id/xmark" android:layout_width="92dp" android:layout_height="30dp" android:importantForAccessibility="no"/>
+ <TextView android:id="@+id/xwhen" android:layout_width="wrap_content" android:layout_height="wrap_content"
+ android:layout_marginTop="2dp" android:textSize="11dp" android:textColor="#B6C5CE"/>
+ <ProgressBar android:id="@+id/xprogress" style="?android:attr/progressBarStyleHorizontal"
+ android:layout_width="88dp" android:layout_height="5dp" android:indeterminate="true"
+ android:indeterminateTint="#87F3CC" android:layout_marginTop="3dp"/>
+</LinearLayout>

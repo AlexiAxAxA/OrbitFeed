@@ -1,42 +1,75 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
-<LinearLayout android:id="@+id/tile" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="8dp" android:background="@drawable/xpanel">
- <LinearLayout android:id="@+id/xheader" android:layout_width="match_parent" android:layout_height="36dp">
-  <TextView android:id="@+id/xall" android:layout_width="51dp" android:layout_weight="0" android:layout_height="match_parent"
+<LinearLayout android:id="@+id/tile" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="10dp" android:background="@drawable/xpanel">
+ <LinearLayout android:id="@+id/xheader" android:layout_width="match_parent" android:layout_height="40dp">
+  <TextView android:id="@+id/xall" android:layout_width="61dp" android:layout_weight="0" android:layout_height="match_parent"
     android:text="X  All" android:textColor="#F5F7F9" android:fontFamily="sans-serif-medium" android:gravity="center"
-    android:textSize="12dp" android:paddingHorizontal="2dp" android:layout_marginHorizontal="2dp" android:background="@drawable/xbutton"
+    android:textSize="14dp" android:paddingHorizontal="2dp" android:layout_marginHorizontal="3dp" android:background="@drawable/xbutton"
     android:singleLine="true" android:ellipsize="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp"
-    android:autoSizeMaxTextSize="12dp" android:autoSizeStepGranularity="1dp"/>
-  <TextView android:id="@+id/xprev" android:layout_width="30dp" android:layout_weight="0" android:layout_height="match_parent"
+    android:autoSizeMaxTextSize="14dp" android:autoSizeStepGranularity="1dp"/>
+  <TextView android:id="@+id/xprev" android:layout_width="24dp" android:layout_weight="0" android:layout_height="match_parent"
     android:text="‹" android:textColor="#F5F7F9" android:fontFamily="sans-serif-medium" android:gravity="center"
-    android:textSize="22dp" android:paddingHorizontal="2dp" android:layout_marginHorizontal="2dp" android:background="@drawable/xbutton"
+    android:textSize="22dp" android:paddingHorizontal="2dp" android:layout_marginHorizontal="3dp" android:background="@drawable/xbutton"
     android:singleLine="true" android:ellipsize="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp"
     android:autoSizeMaxTextSize="22dp" android:autoSizeStepGranularity="1dp"/>
   <TextView android:id="@+id/xcurrent" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
     android:text="" android:textColor="#F5F7F9" android:fontFamily="sans-serif-medium" android:gravity="center"
-    android:textSize="13dp" android:paddingHorizontal="2dp" android:layout_marginHorizontal="2dp" android:background="@drawable/xbutton"
+    android:textSize="15dp" android:paddingHorizontal="2dp" android:layout_marginHorizontal="3dp" android:background="@drawable/xbutton"
     android:singleLine="true" android:ellipsize="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp"
-    android:autoSizeMaxTextSize="13dp" android:autoSizeStepGranularity="1dp"/>
-  <TextView android:id="@+id/xnext" android:layout_width="30dp" android:layout_weight="0" android:layout_height="match_parent"
+    android:autoSizeMaxTextSize="15dp" android:autoSizeStepGranularity="1dp"/>
+  <TextView android:id="@+id/xnext" android:layout_width="24dp" android:layout_weight="0" android:layout_height="match_parent"
     android:text="›" android:textColor="#F5F7F9" android:fontFamily="sans-serif-medium" android:gravity="center"
-    android:textSize="22dp" android:paddingHorizontal="2dp" android:layout_marginHorizontal="2dp" android:background="@drawable/xbutton"
+    android:textSize="22dp" android:paddingHorizontal="2dp" android:layout_marginHorizontal="3dp" android:background="@drawable/xbutton"
     android:singleLine="true" android:ellipsize="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp"
     android:autoSizeMaxTextSize="22dp" android:autoSizeStepGranularity="1dp"/>
-  <TextView android:id="@+id/xadd" android:layout_width="34dp" android:layout_weight="0" android:layout_height="match_parent"
+  <TextView android:id="@+id/xadd" android:layout_width="40dp" android:layout_weight="0" android:layout_height="match_parent"
     android:text="＋" android:textColor="#F5F7F9" android:fontFamily="sans-serif-medium" android:gravity="center"
-    android:textSize="19dp" android:paddingHorizontal="2dp" android:layout_marginHorizontal="2dp" android:background="@drawable/xbutton"
+    android:textSize="23dp" android:paddingHorizontal="2dp" android:layout_marginHorizontal="3dp" android:background="@drawable/xbutton"
     android:singleLine="true" android:ellipsize="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp"
-    android:autoSizeMaxTextSize="19dp" android:autoSizeStepGranularity="1dp"/>
-  <TextView android:id="@+id/xupdated" android:layout_width="42dp" android:layout_height="match_parent"
+    android:autoSizeMaxTextSize="23dp" android:autoSizeStepGranularity="1dp"/>
+  <TextView android:id="@+id/xupdated" android:layout_width="41dp" android:layout_height="match_parent"
     android:layout_marginStart="2dp" android:gravity="center" android:textColor="#C1CDD1" android:textSize="11dp"
     android:fontFamily="sans-serif-medium" android:maxLines="2" android:includeFontPadding="false"/>
  </LinearLayout>
+ <LinearLayout android:id="@+id/xmenu" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginTop="6dp" android:orientation="vertical" android:visibility="gone">
+  <LinearLayout android:id="@+id/xpair0" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center">
+   <TextView android:id="@+id/xpick0" android:layout_width="0dp" android:layout_height="match_parent"
+    android:layout_weight="1" android:layout_margin="3dp" android:gravity="center" android:paddingHorizontal="6dp"
+    android:maxLines="2" android:ellipsize="end" android:fontFamily="sans-serif-medium"
+    android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10dp" android:autoSizeMaxTextSize="15dp" android:autoSizeStepGranularity="1dp"/>
+   <TextView android:id="@+id/xpick1" android:layout_width="0dp" android:layout_height="match_parent"
+    android:layout_weight="1" android:layout_margin="3dp" android:gravity="center" android:paddingHorizontal="6dp"
+    android:maxLines="2" android:ellipsize="end" android:fontFamily="sans-serif-medium"
+    android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10dp" android:autoSizeMaxTextSize="15dp" android:autoSizeStepGranularity="1dp"/>
+  </LinearLayout>
+  <LinearLayout android:id="@+id/xpair1" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center">
+   <TextView android:id="@+id/xpick2" android:layout_width="0dp" android:layout_height="match_parent"
+    android:layout_weight="1" android:layout_margin="3dp" android:gravity="center" android:paddingHorizontal="6dp"
+    android:maxLines="2" android:ellipsize="end" android:fontFamily="sans-serif-medium"
+    android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10dp" android:autoSizeMaxTextSize="15dp" android:autoSizeStepGranularity="1dp"/>
+   <TextView android:id="@+id/xpick3" android:layout_width="0dp" android:layout_height="match_parent"
+    android:layout_weight="1" android:layout_margin="3dp" android:gravity="center" android:paddingHorizontal="6dp"
+    android:maxLines="2" android:ellipsize="end" android:fontFamily="sans-serif-medium"
+    android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10dp" android:autoSizeMaxTextSize="15dp" android:autoSizeStepGranularity="1dp"/>
+  </LinearLayout>
+  <LinearLayout android:id="@+id/xpair2" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center">
+   <TextView android:id="@+id/xpick4" android:layout_width="0dp" android:layout_height="match_parent"
+    android:layout_weight="1" android:layout_margin="3dp" android:gravity="center" android:paddingHorizontal="6dp"
+    android:maxLines="2" android:ellipsize="end" android:fontFamily="sans-serif-medium"
+    android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10dp" android:autoSizeMaxTextSize="15dp" android:autoSizeStepGranularity="1dp"/>
+   <TextView android:id="@+id/xpick5" android:layout_width="0dp" android:layout_height="match_parent"
+    android:layout_weight="1" android:layout_margin="3dp" android:gravity="center" android:paddingHorizontal="6dp"
+    android:maxLines="2" android:ellipsize="end" android:fontFamily="sans-serif-medium"
+    android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10dp" android:autoSizeMaxTextSize="15dp" android:autoSizeStepGranularity="1dp"/>
+  </LinearLayout>
+ </LinearLayout>
  <ListView android:id="@+id/xlist" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-    android:layout_marginTop="7dp" android:divider="@null" android:dividerHeight="0dp" android:scrollbars="vertical"
+    android:layout_marginTop="10dp" android:divider="@null" android:dividerHeight="0dp" android:scrollbars="vertical"
     android:scrollbarThumbVertical="@drawable/xthumb" android:scrollbarTrackVertical="@drawable/xtrack" android:fadeScrollbars="false"
     android:scrollbarSize="3dp" android:scrollbarStyle="insideOverlay" android:overScrollMode="ifContentScrolls"
     android:listSelector="@android:color/transparent" android:cacheColorHint="@android:color/transparent"/>
  <TextView android:id="@+id/xempty" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-    android:visibility="gone" android:textSize="13dp" android:padding="8dp" android:textColor="#ABB6BB" android:gravity="center"/>
+    android:visibility="gone" android:textSize="15dp" android:padding="10dp" android:textColor="#ABB6BB" android:gravity="center"/>
 
 </LinearLayout>
 </FrameLayout>

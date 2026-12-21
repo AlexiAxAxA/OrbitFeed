@@ -1,20 +1,20 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
  android:id="@+id/xitem" android:layout_width="match_parent" android:layout_height="wrap_content"
- android:paddingBottom="6dp" android:paddingEnd="5dp">
+ android:paddingBottom="8dp" android:paddingEnd="3dp">
  <LinearLayout android:id="@+id/xcard" android:layout_width="match_parent" android:layout_height="wrap_content"
-  android:orientation="vertical" android:paddingStart="13dp" android:paddingEnd="10dp" android:paddingVertical="9dp"
+  android:orientation="vertical" android:paddingStart="13dp" android:paddingEnd="10dp" android:paddingVertical="12dp"
   android:background="@drawable/xcard">
   <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-   <ImageView android:id="@+id/xavatar" android:layout_width="23dp" android:layout_height="23dp"
+   <ImageView android:id="@+id/xavatar" android:layout_width="26dp" android:layout_height="26dp"
     android:layout_marginEnd="7dp" android:scaleType="centerCrop" android:background="@drawable/xavatar"
     android:clipToOutline="true" android:importantForAccessibility="no"/>
    <TextView android:id="@+id/xauthor" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-    android:maxLines="1" android:ellipsize="end" android:textColor="#A2E8CF" android:textSize="12dp" android:fontFamily="sans-serif-medium"/>
+    android:maxLines="1" android:ellipsize="end" android:textColor="#A2E8CF" android:textSize="15dp" android:fontFamily="sans-serif-medium"/>
    <TextView android:id="@+id/xdate" android:layout_width="wrap_content" android:layout_height="wrap_content"
-    android:textColor="#ABB6BB" android:textSize="10dp"/>
+    android:textColor="#ABB6BB" android:textSize="11dp"/>
   </LinearLayout>
   <TextView android:id="@+id/xbody" android:layout_width="match_parent" android:layout_height="wrap_content"
-   android:layout_marginTop="4dp" android:textColor="#F5F7F9" android:textSize="13dp" android:lineSpacingExtra="1dp"/>
+   android:layout_marginTop="7dp" android:textColor="#F5F7F9" android:textSize="15dp" android:lineSpacingExtra="1dp"/>
   <FrameLayout android:id="@+id/xmedia" android:layout_width="match_parent" android:layout_height="144dp"
    android:layout_marginTop="8dp" android:visibility="gone" android:clipToOutline="true" android:background="@drawable/xshade">
    <ImageView android:id="@+id/ximage" android:layout_width="match_parent" android:layout_height="match_parent"

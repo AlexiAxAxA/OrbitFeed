@@ -84,7 +84,7 @@ public class Studio extends Activity {
         box.addView(XFeed.local(this,selected,box,0),new FrameLayout.LayoutParams(-1,-1));
         page.addView(caption(XFeed.status(selected)));
         page.addView(chip("Add to home screen",COLORS[0],v->pin()));
-        page.addView(caption("On the widget, tap the date to refresh. Use ＋ to edit accounts and words."));
+        page.addView(caption("Scroll to new at the end of the widget. Tap the account name to switch feeds."));
         page.addView(chip("Delete feed",PANEL,v->removeFeed()));
     }
     void removeFeed(){

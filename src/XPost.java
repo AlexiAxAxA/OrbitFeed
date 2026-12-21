@@ -14,6 +14,7 @@ public class XPost extends Activity {
             if(slot<1)return;
             Board.Tile tile=Board.read(this,slot).find(i.getStringExtra("key"));
             if(tile==null||!tile.type.equals("xfeed"))return;
+            if(i.getBooleanExtra("refresh",false)){XJob.now(this,slot,tile.key);return;}
             String id=i.getStringExtra("post");
             for(XSource.Post p:XSource.decode(tile.path))if(p.id.equals(id)){
                 startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(p.link())));return;

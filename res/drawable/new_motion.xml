@@ -27,21 +27,21 @@
   <aapt:attr name="android:animation">
    <set>
     <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0.997" android:valueTo="0.015"
-     android:valueType="floatType" android:duration="1000" android:repeatMode="reverse" android:repeatCount="-1"
+     android:valueType="floatType" android:duration="1000" android:startOffset="300" android:repeatMode="reverse" android:repeatCount="-1"
      android:interpolator="@android:anim/accelerate_decelerate_interpolator"/>
     <objectAnimator android:propertyName="trimPathOffset" android:valueFrom="0.0" android:valueTo="1.0"
-     android:valueType="floatType" android:duration="2000" android:repeatCount="-1" android:interpolator="@android:anim/linear_interpolator"/>
+     android:valueType="floatType" android:startOffset="300" android:duration="2000" android:repeatCount="-1" android:interpolator="@android:anim/linear_interpolator"/>
    </set>
   </aapt:attr>
  </target>
  <target android:name="e">
   <aapt:attr name="android:animation">
    <set>
-    <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0.8" android:valueTo="0.015"
-     android:valueType="floatType" android:duration="1000" android:repeatMode="reverse" android:repeatCount="-1"
+    <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0.997" android:valueTo="0.015"
+     android:valueType="floatType" android:duration="1000" android:startOffset="300" android:repeatMode="reverse" android:repeatCount="-1"
      android:interpolator="@android:anim/accelerate_decelerate_interpolator"/>
     <objectAnimator android:propertyName="trimPathOffset" android:valueFrom="0.0" android:valueTo="1.0"
-     android:valueType="floatType" android:duration="2000" android:repeatCount="-1" android:interpolator="@android:anim/linear_interpolator"/>
+     android:valueType="floatType" android:startOffset="300" android:duration="2000" android:repeatCount="-1" android:interpolator="@android:anim/linear_interpolator"/>
    </set>
   </aapt:attr>
  </target>
@@ -49,10 +49,10 @@
   <aapt:attr name="android:animation">
    <set>
     <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0.997" android:valueTo="0.015"
-     android:valueType="floatType" android:duration="1000" android:repeatMode="reverse" android:repeatCount="-1"
+     android:valueType="floatType" android:duration="1000" android:startOffset="300" android:repeatMode="reverse" android:repeatCount="-1"
      android:interpolator="@android:anim/accelerate_decelerate_interpolator"/>
     <objectAnimator android:propertyName="trimPathOffset" android:valueFrom="0.0" android:valueTo="1.0"
-     android:valueType="floatType" android:duration="2000" android:repeatCount="-1" android:interpolator="@android:anim/linear_interpolator"/>
+     android:valueType="floatType" android:startOffset="300" android:duration="2000" android:repeatCount="-1" android:interpolator="@android:anim/linear_interpolator"/>
    </set>
   </aapt:attr>
  </target>

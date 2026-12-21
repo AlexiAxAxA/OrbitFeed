@@ -33,7 +33,10 @@ def tap(label):
 adb("shell","settings","put","global","animator_duration_scale","1")
 adb("install","dist/OrbitFeed-1.2.1.apk")
 adb("shell","am","start","-W","-n","io.github.alexiaxaxa.orbitfeed/.Studio")
+time.sleep(2)
 tap("＋ Create a feed")
+if "＋ Create a feed" in adb("exec-out","uiautomator","dump","/dev/tty").decode() and "X accounts" not in adb("exec-out","uiautomator","dump","/dev/tty").decode():
+    tap("＋ Create a feed")
 for handle in ("NASA","NASAWebb"):
     tap("@handle or X profile URL")
     adb("shell","input","text",handle)
@@ -101,7 +104,8 @@ adb("shell","input","swipe",x,y-80,x,y+85,330)
 capture("edge")
 time.sleep(.30)
 capture("motion")
-time.sleep(.4)
+time.sleep(.88)
+capture("letters")
 print(logs())
 if trigger not in logs():
     print(adb("logcat","-d","-s","RemoteViews","AppWidgetHostView","OrbitFeed","*:S").decode()[-5000:])

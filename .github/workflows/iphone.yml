@@ -1,0 +1,41 @@
+name: iPhone
+on:
+  push:
+    paths: ['ios/**', '.github/workflows/iphone.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test feed logic
+        run: |
+          swiftc Shared/Feed.swift Tests/main.swift -o "$RUNNER_TEMP/feed-test"
+          "$RUNNER_TEMP/feed-test"
+      - name: Generate project and build app with widget
+        run: |
+          command -v xcodegen || brew install xcodegen
+          xcodegen generate
+          xcodebuild -quiet -scheme OrbitFeed -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/build" build
+          app="$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator/OrbitFeed.app"
+          test -x "$app/PlugIns/OrbitWidget.appex/OrbitWidget"
+          echo "APP=$app" >> "$GITHUB_ENV"
+      - name: Launch app with WidgetKit layout preview
+        run: |
+          device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for r,ds in sorted(json.load(sys.stdin)["devices"].items(),reverse=True) if "iOS-" in r and int(r.split("iOS-")[1].split("-")[0])>=18 for d in ds if "iPhone" in d["name"]))')
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$APP"
+          xcrun simctl launch "$device" io.github.alexiaxaxa.orbitfeed --demo
+          sleep 5
+          xcrun simctl spawn "$device" launchctl list | grep 'UIKitApplication:io.github.alexiaxaxa.orbitfeed'
+          xcrun simctl io "$device" screenshot "$RUNNER_TEMP/preview.png"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iphone-preview
+          path: ${{ runner.temp }}/preview.png

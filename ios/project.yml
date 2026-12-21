@@ -1,0 +1,46 @@
+name: OrbitFeed
+options:
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.1.0"
+    CURRENT_PROJECT_VERSION: 2
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_ENTITLEMENTS: OrbitFeed.entitlements
+    GENERATE_INFOPLIST_FILE: YES
+    ORBIT_ID: io.github.alexiaxaxa.orbitfeed
+targets:
+  OrbitFeed:
+    type: application
+    platform: iOS
+    sources: [App, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(ORBIT_ID)
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+    dependencies:
+      - target: OrbitWidget
+        embed: true
+  OrbitWidget:
+    type: app-extension
+    platform: iOS
+    sources: [Widget, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(ORBIT_ID).widget
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+    info:
+      path: Generated/Widget.plist
+      properties:
+        CFBundleDisplayName: OrbitFeed
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+schemes:
+  OrbitFeed:
+    build:
+      targets:
+        OrbitFeed: all

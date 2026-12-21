@@ -7,3 +7,7 @@ dist/
 *.key
 local.properties
 __pycache__/
+
+ios/Generated/
+ios/*.xcodeproj/
+.DS_Store

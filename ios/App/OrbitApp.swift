@@ -143,7 +143,7 @@ struct Home: View {
                 } else { stream.id(feed.selected) }
             }.navigationTitle("OrbitFeed").sheet(isPresented:$editing){ editor }
         }.tint(.mint).onChange(of:scene) { _,value in if value == .active && !loading { feed=Store.read() } }
-        #if DEBUG
+        #if DEBUG && targetEnvironment(simulator)
         .overlay {
             if ProcessInfo.processInfo.arguments.contains("--demo") {
                 VStack(spacing:18) {
@@ -152,6 +152,22 @@ struct Home: View {
                     WidgetFace(feed:.example,large:true).frame(height:300).padding()
                         .background(Color.white.opacity(0.06),in:RoundedRectangle(cornerRadius:22))
                 }.padding().frame(maxWidth:.infinity,maxHeight:.infinity).background(Color.black)
+                    .task {
+                        // Exercise the same intents used by the home screen on a clean simulator.
+                        guard Store.read().authors.isEmpty else { return }
+                        Store.save(.example)
+                        do {
+                            _ = try await CycleAuthor().perform()
+                            guard Store.read().menu else { return }
+                            _ = try await PickAuthor("nightSky".lowercased()).perform()
+                            let filtered = Store.read()
+                            guard !filtered.menu, filtered.visible.map({ $0.id }) == ["2"] else { return }
+                            _ = try await PickAuthor("*").perform()
+                            guard Store.read().visible.count == 2 else { return }
+                            Store.save(Feed())
+                            try Data("passed".utf8).write(to: URL.documentsDirectory.appending(path:"picker-result"))
+                        } catch { print(error) }
+                    }
             }
         }
         #endif

@@ -55,7 +55,7 @@ Use **Feeds → New feed** to create separate widgets for different topics. To r
 
 On Android, the timestamp shows the last successful update. Home screen widgets cannot observe a finger release. OrbitFeed uses the time between the launcher loading the two edges of the pull area. The interval must be 2–7 seconds. Quick swipes and stale requests are ignored. Pull requests are limited to one every 30 seconds per feed. The animation stops even if the network is unavailable.
 
-The gesture is experimental. The widget starts with a regular newest-first list and only enables the pull area when the launcher reports the top post in position. Feeds with fewer than four posts and launchers that preload the pull area keep the regular list. Use the app to refresh in those cases.
+The gesture is experimental. The widget starts with a regular newest-first list and only enables the pull area when the launcher reports the top post in position. Feeds with fewer than four posts and launchers that preload the pull area keep the regular list. The Android 11 emulator loaded both edges together, so OrbitFeed switched to the regular list. Use the app to refresh in those cases.
 
 Posts appear newest first. The reader keeps up to 16 posts per author and shows up to 750 characters per post. The widget limits image previews to keep updates small. Tap a post for the full text or video. Videos never autoplay in the widget.
 

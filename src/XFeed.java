@@ -187,6 +187,7 @@ final class XFeed {
         if(t.target.contains(","))action(c,t,rv,id,R.id.xcurrent,MENU,"Choose account");
         action(c,t,rv,id,R.id.xempty,RELOAD,"Retry");
         Intent edit=new Intent(c,Studio.class).putExtra("slot",slot);
+        edit.setAction(c.getPackageName()+".EDIT").addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP|Intent.FLAG_ACTIVITY_CLEAR_TOP);
         edit.putExtra("xsettings",t.key);
         rv.setContentDescription(R.id.xadd,"Add author");
         rv.setOnClickPendingIntent(R.id.xadd,PendingIntent.getActivity(c,Objects.hash(id,t.key,R.id.xadd),edit,BoardProvider.FLAGS));

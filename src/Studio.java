@@ -40,6 +40,14 @@ public class Studio extends Activity {
         board=Board.read(this,slot);
         XFeed.settings(this);
     }
+    @Override protected void onNewIntent(Intent intent){
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if(!intent.hasExtra("xsettings"))return;
+        slot=intent.getIntExtra("slot",slot);
+        board=Board.read(this,slot);
+        XFeed.settings(this);
+    }
     @Override protected void onSaveInstanceState(Bundle out){super.onSaveInstanceState(out);out.putInt("slot",slot);}
     @Override protected void onResume(){super.onResume();board=Board.read(this,slot);refresh();}
     void change(){

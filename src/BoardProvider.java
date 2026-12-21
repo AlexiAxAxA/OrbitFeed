@@ -42,7 +42,7 @@ public class BoardProvider extends AppWidgetProvider {
             RemoteViews position=new RemoteViews(c.getPackageName(),view.getLayoutId());
             position.setScrollPosition(R.id.xlist,2);
             manager.partiallyUpdateAppWidget(id,position);
-        }),Build.VERSION.SDK_INT<31?850:350);
+        }),Build.VERSION.SDK_INT<31?850:200);
     }
     @Override public void onReceive(Context c,Intent intent){
         String action=intent.getAction();

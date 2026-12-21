@@ -5,7 +5,7 @@
 <circle cx="128" cy="115" r="15" fill="#93ebcc"/>
 <circle cx="159" cy="84" r="11" fill="#ff6576"/>
 <text x="200" y="135" font-size="62" font-weight="700" fill="#f5f8fa">OrbitFeed</text>
-<text x="1130" y="126" font-size="32" font-weight="700" fill="#93ebcc">ANDROID   /   v1.0.0</text>
+<text x="1130" y="126" font-size="32" font-weight="700" fill="#93ebcc">ANDROID   /   v1.1.0</text>
 <text x="85" y="270" font-size="104" font-weight="700" fill="#f5f8fa">Your X feed, at a glance.</text>
 <text x="90" y="342" font-size="39" font-weight="400" fill="#b8c5cb">Follow public accounts and spot the posts that matter on your home screen.</text>
 <rect x="78" y="412" width="830" height="875" rx="56" fill="#131a20" stroke="#48565e" stroke-width="3"/>
@@ -119,7 +119,7 @@
 <text x="980" y="455" font-size="28" font-weight="700" fill="#93ebcc">01   /   ACCOUNTS</text>
 <text x="980" y="518" font-size="43" font-weight="700" fill="#f5f8fa">Pick up to six</text>
 <text x="980" y="576" font-size="32" font-weight="400" fill="#b8c5cb">Browse them together or</text>
-<text x="980" y="619" font-size="32" font-weight="400" fill="#b8c5cb">use the arrows to switch</text>
+<text x="980" y="619" font-size="32" font-weight="400" fill="#b8c5cb">tap Accounts to switch</text>
 <text x="980" y="662" font-size="32" font-weight="400" fill="#b8c5cb">between authors.</text>
 <text x="980" y="754" font-size="28" font-weight="700" fill="#bfb2ff">02   /   MEDIA</text>
 <text x="980" y="817" font-size="43" font-weight="700" fill="#f5f8fa">See more context</text>

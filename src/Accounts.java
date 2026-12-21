@@ -11,7 +11,7 @@ final class Accounts {
         result[0]="All accounts";
         for(int i=0;i<people.length;i++){
             String label=XProfile.label(profiles,people[i]);
-            result[i+1]=label.equalsIgnoreCase(people[i])?"@"+people[i]:label+"  ·  @"+people[i];
+            result[i+1]=label;
         }
         return result;
     }

@@ -81,9 +81,11 @@ final class XFeed {
         XColors colors=new XColors(t);
         boolean all=t.count<=0||t.count>people.length;
         List<XSource.Post> posts=filtered(t);
-        boolean menu=Board.prefs(c).getBoolean("menu"+id,false);
+        boolean single=people.length==1;
+        rv.setViewVisibility(R.id.xall,single?View.GONE:View.VISIBLE);
+        boolean menu=!single&&Board.prefs(c).getBoolean("menu"+id,false);
         String current=all&&people.length>1?"Accounts":XProfile.label(posts,people[all?0:t.count-1]);
-        rv.setTextViewText(R.id.xcurrent,current+(menu?" ▴":" ▾"));
+        rv.setTextViewText(R.id.xcurrent,single?current:current+(menu?" ▴":" ▾"));
         rv.setTextViewText(R.id.xupdated,stamp(t));
         rv.setTextColor(R.id.xupdated,t.unit.isEmpty()?0xffd9dcdf:0xffff8c95);
         rv.setInt(R.id.xall,"setBackgroundResource",all?R.drawable.xactive:R.drawable.xbutton);
@@ -112,7 +114,7 @@ final class XFeed {
                 Intent data=new Intent(c,LegacyRows.class).setData(Uri.parse("orbitfeed://list/"+id+"/"+slot)).putExtra("slot",slot).putExtra("widget",id);
                 rv.setRemoteAdapter(listId,data);
             }
-            rv.setScrollPosition(listId,0);
+            rv.setScrollPosition(listId,1);
         }
         return rv;
     }
@@ -142,13 +144,11 @@ final class XFeed {
                 row.setOnClickFillInIntent(R.id.xitem,new Intent().putExtra("post",p.id));
                 result.add(row);
             }
-            RemoteViews end=new RemoteViews(pkg,R.layout.xend);
-            boolean auto=posts.size()>=6&&id>0&&EdgeArt.bind(c,id,end);
-            if(!auto)end.setImageViewBitmap(R.id.xmark,EdgeArt.mark());
-            end.setTextViewText(R.id.xwhen,(auto?"Last check  ":"Tap to refresh  ·  ")+t.stamp);
-            end.setViewVisibility(R.id.xprogress,auto?View.VISIBLE:View.GONE);
-            end.setOnClickFillInIntent(R.id.xedge,new Intent().putExtra("refresh",true));
-            result.add(end);
+            RemoteViews pull=new RemoteViews(pkg,R.layout.xpull);
+            boolean auto=id>0&&EdgeArt.bind(c,id,pull);
+            pull.setTextViewText(R.id.xwhen,(auto?"Last update  ":"Tap to refresh  ·  ")+t.stamp);
+            pull.setOnClickFillInIntent(R.id.xedge,new Intent().putExtra("refresh",true));
+            result.add(0,pull);
             return result;
     }
     static void action(Context c,Board.Tile t,RemoteViews rv,int id,int v,int region,String label){
@@ -168,17 +168,17 @@ final class XFeed {
             if(i>=people.length)continue;
             String name=XProfile.label(profiles,people[i]);
             boolean selected=t.count==i+1;
-            rv.setTextViewText(v,name.equalsIgnoreCase(people[i])?"@"+people[i]:name+"\n@"+people[i]);
+            rv.setTextViewText(v,name);
             rv.setInt(v,"setBackgroundResource",selected?R.drawable.xactive:R.drawable.xbutton);
             rv.setTextColor(v,selected?Studio.BG:colors.get(people[i]));
-            action(c,t,rv,id,v,i+1,"Show @"+people[i]);
+            action(c,t,rv,id,v,i+1,"Show "+name);
         }
     }
     static void bindActions(Context c,Board.Tile t,RemoteViews rv,int id,int slot){
         action(c,t,rv,id,R.id.xall,ALL,"All accounts");
         action(c,t,rv,id,R.id.xprev,PREV,"Previous account");
         action(c,t,rv,id,R.id.xnext,NEXT,"Next account");
-        action(c,t,rv,id,R.id.xcurrent,MENU,"Choose account");
+        if(t.target.contains(","))action(c,t,rv,id,R.id.xcurrent,MENU,"Choose account");
         action(c,t,rv,id,R.id.xempty,RELOAD,"Retry");
         Intent edit=new Intent(c,Studio.class).putExtra("slot",slot);
         edit.putExtra("xsettings",t.key);
@@ -286,6 +286,7 @@ final class XFeed {
             TextView chip;
             if(n==0){
                 chip=root.findViewById(R.id.xall);
+                if(people.length==1){chip.setVisibility(View.GONE);continue;}
                 chip.setText("Accounts ▾");
                 chip.getLayoutParams().width=a.dp(82);
             }

@@ -1,0 +1,59 @@
+<!-- From Uiverse.io by SelfMadeSystem - https://uiverse.io/SelfMadeSystem/pretty-treefrog-77
+ MIT License, Copyright (c) SelfMadeSystem (SelfMadeSystem) -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+ <aapt:attr name="android:drawable">
+  <vector android:width="90dp" android:height="28dp" android:viewportWidth="208" android:viewportHeight="64">
+   <path android:name="n" android:pathData="M8,55 L8,12 L8,31 C10,2 54,1 54,31 L54,55" android:strokeWidth="8"
+    android:strokeLineCap="round" android:strokeLineJoin="round">
+    <aapt:attr name="android:strokeColor">
+     <gradient android:startY="62" android:endY="2" android:startColor="#973BED" android:endColor="#007CFF"/>
+    </aapt:attr>
+   </path>
+   <path android:name="e" android:pathData="M81,32 H127 C126,1 81,1 81,32 C81,56 106,63 124,49" android:strokeWidth="10"
+    android:strokeLineCap="round" android:strokeLineJoin="round">
+    <aapt:attr name="android:strokeColor">
+     <gradient android:startY="62" android:endY="2" android:startColor="#FFC800" android:endColor="#FF00FF"/>
+    </aapt:attr>
+   </path>
+   <path android:name="w" android:pathData="M148,12 L161,54 L176,20 L191,54 L204,12" android:strokeWidth="8"
+    android:strokeLineCap="round" android:strokeLineJoin="round">
+    <aapt:attr name="android:strokeColor">
+     <gradient android:startY="62" android:endY="2" android:startColor="#00E0ED" android:endColor="#00DA72"/>
+    </aapt:attr>
+   </path>
+  </vector>
+ </aapt:attr>
+ <target android:name="n">
+  <aapt:attr name="android:animation">
+   <set>
+    <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0.997" android:valueTo="0.015"
+     android:valueType="floatType" android:duration="1000" android:repeatMode="reverse" android:repeatCount="-1"
+     android:interpolator="@android:anim/accelerate_decelerate_interpolator"/>
+    <objectAnimator android:propertyName="trimPathOffset" android:valueFrom="0.0" android:valueTo="1.0"
+     android:valueType="floatType" android:duration="2000" android:repeatCount="-1" android:interpolator="@android:anim/linear_interpolator"/>
+   </set>
+  </aapt:attr>
+ </target>
+ <target android:name="e">
+  <aapt:attr name="android:animation">
+   <set>
+    <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0.8" android:valueTo="0.015"
+     android:valueType="floatType" android:duration="1000" android:repeatMode="reverse" android:repeatCount="-1"
+     android:interpolator="@android:anim/accelerate_decelerate_interpolator"/>
+    <objectAnimator android:propertyName="trimPathOffset" android:valueFrom="0.0" android:valueTo="1.0"
+     android:valueType="floatType" android:duration="2000" android:repeatCount="-1" android:interpolator="@android:anim/linear_interpolator"/>
+   </set>
+  </aapt:attr>
+ </target>
+ <target android:name="w">
+  <aapt:attr name="android:animation">
+   <set>
+    <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0.997" android:valueTo="0.015"
+     android:valueType="floatType" android:duration="1000" android:repeatMode="reverse" android:repeatCount="-1"
+     android:interpolator="@android:anim/accelerate_decelerate_interpolator"/>
+    <objectAnimator android:propertyName="trimPathOffset" android:valueFrom="0.0" android:valueTo="1.0"
+     android:valueType="floatType" android:duration="2000" android:repeatCount="-1" android:interpolator="@android:anim/linear_interpolator"/>
+   </set>
+  </aapt:attr>
+ </target>
+</animated-vector>

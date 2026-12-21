@@ -10,15 +10,10 @@ import android.widget.*;
 import java.io.*;
 
 // Serve only the public "new" artwork to the home app. The launcher's request
-// for the final row is a hint, not a touch event. Never block it on a feed request.
+// for the first row is a hint, not a touch event. Never block it on a feed request.
 public class EdgeArt extends ContentProvider {
     static final String AUTHORITY="io.github.alexiaxaxa.orbitfeed.art";
     static Uri uri(int id){return Uri.parse("content://"+AUTHORITY+"/new/"+id);}
-    static Bitmap mark(){
-        Bitmap b=Bitmap.createBitmap(312,96,Bitmap.Config.ARGB_8888);
-        new NewLoader().draw(new Canvas(b),156,48,96,0,false);
-        return b;
-    }
     static boolean bind(Context c,int id,RemoteViews row){
         Intent home=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
         ResolveInfo result=c.getPackageManager().resolveActivity(home,PackageManager.MATCH_DEFAULT_ONLY);
@@ -26,7 +21,6 @@ public class EdgeArt extends ContentProvider {
         try{
             Uri path=uri(id);
             c.grantUriPermission(result.activityInfo.packageName,path,Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            row.setImageViewBitmap(R.id.xmark,null);
             row.setImageViewUri(R.id.xmark,path);
             return true;
         }catch(SecurityException unavailable){return false;}
@@ -46,12 +40,12 @@ public class EdgeArt extends ContentProvider {
         BoardProvider.queue.execute(()->check(c,id));
         return openPipeHelper(path,"image/png",null,id,(pipe,u,type,opts,widget)->{
             try(OutputStream out=new ParcelFileDescriptor.AutoCloseOutputStream(pipe)){
-                mark().compress(Bitmap.CompressFormat.PNG,100,out);
+                Bitmap.createBitmap(1,1,Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG,100,out);
             }catch(IOException ignored){}
         });
     }
     static boolean eligible(long age,long sinceRequest,int count){
-        return count>=6&&age>=2000&&sinceRequest>=30000;
+        return count>0&&age>=2000&&sinceRequest>=30000;
     }
     static void check(Context c,int id){
         SharedPreferences p=Board.prefs(c);
@@ -64,7 +58,7 @@ public class EdgeArt extends ContentProvider {
         if(!eligible(now-p.getLong("draw"+id,now),now-p.getLong("edge"+slot,0),XFeed.filtered(t).size()))return;
         if(!c.getSystemService(PowerManager.class).isInteractive())return;
         p.edit().putLong("edge"+slot,now).apply();
-        android.util.Log.i("OrbitFeed","End row requested a refresh");
+        android.util.Log.i("OrbitFeed","Pull row requested a refresh");
         XJob.now(c,slot,t.key);
     }
 }

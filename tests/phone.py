@@ -19,7 +19,7 @@ def find(label):
         tree = ET.fromstring(dump.split(b"</hierarchy>")[0]+b"</hierarchy>")
         for node in tree.iter("node"):
             if (label=="confirm pin" and node.get("text","").lower() in ("add automatically","add to home screen","add","create widget") and node.get("package")!="io.github.alexiaxaxa.orbitfeed") or node.get("text")==label or node.get("content-desc")==label or node.get("resource-id")==label or (
-                    label=="second author" and "@NASAWebb" in node.get("text","")):
+                    label=="second author" and "Webb" in node.get("text","") and "@" not in node.get("text","")):
                 x,y,r,b=map(int,re.findall(r"\d+",node.get("bounds")))
                 return (x+r)//2,(y+b)//2
     capture("unexpected")
@@ -30,7 +30,8 @@ def tap(label):
     adb("shell","input","tap",*find(label))
     time.sleep(.5)
 
-adb("install","dist/OrbitFeed-1.2.0.apk")
+adb("shell","settings","put","global","animator_duration_scale","1")
+adb("install","dist/OrbitFeed-1.2.1.apk")
 adb("shell","am","start","-W","-n","io.github.alexiaxaxa.orbitfeed/.Studio")
 tap("＋ Create a feed")
 for handle in ("NASA","NASAWebb"):
@@ -77,25 +78,25 @@ except AssertionError:
     find("Choose account")
 capture("widget")
 tap("Choose account")
-find("Show @NASAWebb")
+find("second author")
 capture("widget-picker")
-tap("Show @NASAWebb")
+tap("second author")
 find("Choose account")
 capture("widget-selected")
 tap("All accounts")
 x,y=find("io.github.alexiaxaxa.orbitfeed:id/xlist")
 def logs():
     return adb("logcat","-d","-s","OrbitFeed:I","*:S").decode()
-trigger="End row requested a refresh"
+trigger="Pull row requested a refresh"
 time.sleep(2)
 print(logs())
 assert trigger not in logs()
-for i in range(24):
-    adb("shell","input","swipe",x,y+65,x,y-65,105)
-    time.sleep(.45)
-    if trigger in logs():
-        break
+capture("before")
+adb("shell","input","swipe",x,y-80,x,y+85,540)
 capture("edge")
+time.sleep(.30)
+capture("motion")
+time.sleep(.4)
 print(logs())
 assert trigger in logs()
 for i in range(45):

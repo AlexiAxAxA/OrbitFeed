@@ -63,7 +63,7 @@
     android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10dp" android:autoSizeMaxTextSize="15dp" android:autoSizeStepGranularity="1dp"/>
   </LinearLayout>
  </LinearLayout>
- <ListView android:id="@+id/xlist" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+ <ListView android:stackFromBottom="true" android:fadingEdgeLength="0dp" android:id="@+id/xlist" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
     android:layout_marginTop="10dp" android:divider="@null" android:dividerHeight="0dp" android:scrollbars="vertical"
     android:scrollbarThumbVertical="@drawable/xthumb" android:scrollbarTrackVertical="@drawable/xtrack" android:fadeScrollbars="false"
     android:scrollbarSize="3dp" android:scrollbarStyle="insideOverlay" android:overScrollMode="ifContentScrolls"
